@@ -345,19 +345,30 @@
             font-weight: 700;
             color: #9f1239;
         }
+        /* 日付の線とシーンの線の両方があるときだけ出る絞り込み */
+        .scene-list-filter { display: none; gap: 6px; padding: 8px 10px 2px; }
+        .scene-list-filter button {
+            border: 1px solid #fecdd3; background: #fff; color: #9f1239; border-radius: 999px;
+            font-size: 11px; font-weight: 700; padding: 2px 12px; cursor: pointer;
+        }
+        .scene-list-filter button.active { background: #e11d48; border-color: #e11d48; color: #fff; }
+        body.dark-mode .scene-list-filter button { background: var(--dm-panel); border-color: var(--dm-border); color: #fecdd3; }
+        body.dark-mode .scene-list-filter button.active { background: #be123c; border-color: #be123c; color: #fff; }
         #scene-list { max-height: min(320px, calc(100vh - 160px)); overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
         .scene-item {
             display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
             border-radius: 10px; border: 1px solid #f1f5f9; border-left: 4px solid #fda4af;
             cursor: pointer; transition: background 0.15s;
+            min-width: 0;
         }
         .scene-item:hover { background: #fff1f2; border-color: #fecdd3; }
         .scene-item-num { flex: 0 0 auto; font-size: 10px; font-weight: 700; color: #94a3b8; padding-top: 4px; min-width: 14px; }
-        .scene-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+        /* min-width:0 がないと、長いシーン名の幅まで入れ物が広がって、枠からはみ出す。長い名前は折り返して全文を読めるようにする */
+        .scene-chips { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 4px; min-width: 0; }
         .scene-chip {
-            border: 1px solid #fecdd3; background: #fff; color: #881337; border-radius: 999px;
+            border: 1px solid #fecdd3; background: #fff; color: #881337; border-radius: 14px;
             font-size: 11px; font-weight: 700; padding: 2px 10px; cursor: pointer; max-width: 100%;
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            min-width: 0; text-align: left; line-height: 1.45; white-space: normal; overflow-wrap: anywhere;
         }
         .scene-chip:hover { background: #ffe4e6; }
         .scene-chip.empty { color: #94a3b8; border-style: dashed; font-weight: 400; }
@@ -668,6 +679,17 @@
             gap: 8px;
             z-index: 45;
         }
+
+        /* 区切り線モード中だけ出る「日付の区切り線を自動で入れる」バー */
+        #dv-auto-bar {
+            display: none; background: #fff1f2; border-bottom: 1px solid #fecdd3; color: #9f1239;
+            padding: 8px 20px; z-index: 46; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12px;
+        }
+        body.divider-mode-active #dv-auto-bar { display: flex; }
+        #dv-auto-bar .dv-auto-title { font-weight: 700; }
+        #dv-auto-bar .dv-auto-field { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+        #dv-auto-bar select { border: 1px solid #fda4af; border-radius: 8px; padding: 4px 8px; background: #fff; color: #1e293b; font-size: 12px; }
+        @media (max-width: 640px) { #dv-auto-bar { padding: 8px 10px; } }
 
         .filter-chip {
             display: inline-flex;
@@ -1085,7 +1107,7 @@
             .header-nav, #filter-container, #jump-controls,
             #settings-panel, #save-panel, #row-counter, .mobile-nav,
             #setup-screen, #home-view, #char-modal, #crop-modal,
-            #pdf-modal, #loading-overlay, #style-context-menu, #divider-style-panel, #scene-list-panel { display: none !important; }
+            #pdf-modal, #loading-overlay, #style-context-menu, #divider-style-panel, #scene-list-panel, #dv-auto-bar { display: none !important; }
 
             body, html {
                 overflow: visible !important;
@@ -1697,6 +1719,8 @@
             background: var(--dm-panel);
             border-color: var(--dm-border);
         }
+        body.dark-mode #dv-auto-bar { background: #3a1822; border-bottom-color: var(--dm-border); color: #fda4af; }
+        body.dark-mode #dv-auto-bar select { background: var(--dm-panel); border-color: var(--dm-border); color: var(--dm-text); }
         body.dark-mode .filter-section {
             background: var(--dm-panel);
             border-color: var(--dm-border);
@@ -2112,8 +2136,12 @@
     //   3桁目: 不具合修正と、見た目の変化（機能は増えない、置き場所・レイアウト・デザインの調整。例: 1.12.4 → 1.12.5）
     //   4桁目: 開発メモ（非公開）。画面には出さず、下のHIDDEN_CHANGELOGにだけ記録する（公開リリースノートには載せない）。
     //   ※ 1.9.10までは従来の番号。過去の番号は変えない。
-    const APP_VERSION = '1.17.0';
+    const APP_VERSION = '1.19.1';
     const RELEASE_NOTES = [
+        { version: '1.19.1', description: 'シーン一覧で、長いシーン名が枠からはみ出してしまう不具合を直しました。長い名前は、枠の中で折り返して全文が読めるようになりました（スペースのない長い英数字も折り返します）。' },
+        { version: '1.19.0', description: '日付の区切り線の自動挿入を仕上げて、いろいろな時刻の書式に対応しました。<br>【日付が変わる時刻を選べる】区切り線モードの上のバーで、日付が変わる時刻を0:00〜8:00から選べるようになりました（初期は4:00）。選んだ時刻は次回も覚えています。<br>【シーン一覧の絞り込み】日付の線とシーンの線の両方があるときは、シーン一覧に「すべて／日付／シーン」の絞り込みが出ます。日付だけをたどって目次のように使えます（保存HTML・閲覧専用HTMLでも使えます）。<br>【時刻の書式に対応】これまで「2026/11/02 21:44:15」の形しか読めず、ほかの書式だと時刻が「undefined」などの壊れた表示になることがありました。「2026-11-02 21:44」「2026年11月2日 21時44分」「午後9:44」「9:44 PM」「2026-11-02T21:44:15+09:00」などを読めるようにして、取り込むときに標準の表記（26-11/2・21:44:15）にそろえます。秒のない書式は、秒なしのまま表示します。年のない時刻（11/2 21:44）は、表示は元のままですが、日付の線は入れられます（曜日と年は付きません）。<br>【読めない時刻のお知らせ】日付の線を自動で入れるとき、読み取れない時刻があれば、その件数と例を画面に出して知らせます。<br>【ご注意】すでに壊れた表示で保存したログの時刻は、元に戻せません。元のファイルから読み込み直してください。' },
+        { version: '1.18.0', description: '日付が変わるところに、区切り線を自動で入れられるようになりました。<br>【自動で入れる】区切り線モードにすると、画面の上に「日付の区切り線」のバーが出ます。「自動で入れる」を押すと、日付が変わる最初の発言の直前に、日付のラベルがついた線がまとめて入ります。<br>【朝4時で区切る】深夜0時をまたぐセッションも1日として読めるように、日付は朝4時で切り替わる扱いです（たとえば、3時59分までは前の日のぶんです）。<br>【ラベルの書式】「2026/11/2（月）」「11月2日（月）」など、6つの書式から選べます。選んだ書式は次回も覚えています。「最初の日にも入れる」で、ログの最初の日の線を入れるかも選べます。<br>【すでに線があるとき】同じ位置に区切り線がすでにあれば、その線のラベルの先頭に日付を足します（シーン名などは残ります）。もう一度押しても重ならず、書式を変えて押し直すと、日付のラベルだけ新しい書式に置き換わります。元に戻す（Undo）もできます。<br>【ご注意】発言に時刻が入っていないログでは使えません。' },
+        { version: '1.17.1', description: '閲覧専用HTMLで、キャラ設定を開いても中身が空っぽになってしまう不具合を直しました。<br>【キャラの表示切替】書き出す直前にキャラ設定で「立ち絵・画像管理」や「スタイル設定」のタブを開いていると、閲覧専用HTMLでキャラの一覧が隠れたままになり、空のパネルしか出ませんでした。書き出すときに、キャラ設定のタブをいつも「表示切替」へ戻すようにしたので、閲覧する人がキャラごとに発言の表示・非表示を切り替えられます。<br>【ご注意】すでに書き出した閲覧専用HTMLは、このままでは直りません。お手数ですが、元のログから閲覧専用HTMLをあらためて書き出してください。' },
         { version: '1.17.0', description: 'ココフォリアの2つの書き出し形式のログを、より正しく読み込めるようになりました。<br>【立ち絵つきの書き出し】発言の中の改行が、そのまま改行として取り込まれます。これまでは改行が詰まって一行になり、ダイスの結果が前の行とくっついたり、字下げした一行目と本文がつながったりしていました。<br>【時刻つきの書き出し】名前や時刻が並ぶ形式（アイコンなし）の書き出しから、時刻も読み込めるようになりました。タブの名前も「メイン・情報・雑談」にそろい、同じ部屋の2種類の書き出しを「ログを追加」でつなげても、同じタブとして扱われます。<br>【ご注意】これまで取り込んで保存してあるログは、そのままです。直したいときは、元のログを読み込み直してください。' },
         { version: '1.16.0', description: 'PDF出力に、ログに入っているアイコンも使うようになりました。<br>【PDF】取り込んだログに入っているアイコンが、メインのタブのPDFにも付きます。これまでは、自分でアップロードした立ち絵と差分だけでした。<br>【切り抜き位置】「アイコン位置」で調整した切り抜き位置は、PDFにも同じように使われます。調整していないときは、これまでの中央いっぱいの切り抜きです。<br>【優先順位】画面と同じで、差分の画像 → ログに入っていたアイコン → キャラの立ち絵の順に使います。' },
         { version: '1.15.0', description: 'ログに入っているアイコンの、切り抜き位置を調整できるようになりました。<br>【アイコン位置】「キャラ設定」の「立ち絵・画像管理」で、ログにアイコンが入っているキャラに「アイコン位置」ボタンが出ます。押すと、四角い枠をドラッグして位置を、スライダー（またはホイール）で大きさを決められます。縦長の立ち絵で顔が切れていたときなどに使えます。<br>【範囲】そのキャラの、ログに入っているアイコンすべてに、同じ位置が使われます。自分でアップロードした立ち絵と差分は、アップロードのときに切り抜く、これまでどおりです。<br>【保存・引き継ぎ】位置は、保存するHTMLと自動保存に入り、「設定を引き継ぐ」でも、キャラごとのスタイルと一緒に持ってこられます。' },
@@ -2167,6 +2195,10 @@
     // 公開バージョンが上がったら(例: 1.12.6)、4桁目は1から数え直して 1.12.6.1 から始める。
     // ============================================================
     const HIDDEN_CHANGELOG = [
+        { version: '1.19.1.1', note: '公開v1.19.1(シーン一覧で長いシーン名が枠をはみ出す不具合の修正)の内部記録。【症状】シーン一覧(#scene-list-panel、幅300px)で、長いシーン名のチップが枠を超えて横に伸びる(実測: 日本語の長い名前で462px、区切れない英数字で403px。一覧の横スクロール幅504に対し表示幅298)。【原因】.scene-item(flex)の子の .scene-chips(flex)に min-width:0 がなく、flexの子は中身の最小幅より縮まない(min-width:auto)ため、入れ物が長い名前の幅まで広がった。そのため .scene-chip の max-width:100% は広がった入れ物に対する100%になり、overflow:hidden・text-overflow:ellipsis・white-space:nowrap も効いていなかった(元から省略表示のつもりだったが、構造上、働いていなかった)。【修正】.scene-item と .scene-chips と .scene-chip に min-width:0、.scene-chips に flex:1 1 auto、.scene-chip を折り返し表示に変更(white-space:normal、overflow-wrap:anywhere、text-align:left、line-height:1.45、角丸は複数行でもきれいな14px)。省略記号にしなかったのは、スマホではtitle(ホバー表示)が使えず、省略すると名前が読めないため。60字(DV_LABEL_MAX_LEN)までの名前は、数行で全文が読める。【確認】PC幅(300px)とスマホ幅(390px)の両方で、日本語の長い名前・区切れない英数字・日付と長いシーン名の併記を、修正の前後で比較(チップの右端がパネルの内側に収まること、横スクロールが出ないこと)。' },
+        { version: '1.19.0.1', note: '公開v1.19.0(日付線の仕上げ+時刻書式の対応)の内部記録。【1.日付が変わる時刻を選べる】DV_DATE_CUTOFF_HOUR(固定4)をやめ、バーの#dv-auto-cutoff(0:00〜8:00)で選ぶ。既定4、localStorage logtheater_dv_cutoff_hour に保存(try/catch)。dvParseTime(t, cutoff)に引数で渡す。保存HTMLは選択肢をDOMごと保存するので、initDividerAutoBarは書式select・時刻selectとも最初に空にして作り直す(二重に増える不具合の再発防止)。【1.シーン一覧の絞り込み】#scene-list-filter(すべて/日付/シーン)。日付の線と日付以外の線の両方があるときだけ表示(片方だけなら非表示で all に戻す)。日付ラベルの判定は DV_DATE_LABEL_RE(6書式を1つの正規表現で見分ける。年あり・年なし・曜日あり・なし、/ - 年月日)。ラベルなしの線は『シーン』側に入れる。1本の線に日付とシーン名が両方あるときは、絞り込みごとに該当チップだけ出し、ジャンプで光らせるラベルの番号(元の並びのli)を保つ。番号(num)は絞り込み後の連番。保存HTML・閲覧専用でも同じコードで動く。【2.時刻の書式】新規 parseLooseDateTime(raw) が唯一の読み取り口。標準(26-11/2・21:44:15。2桁/4桁年、秒は省略可)、Y/M/D(区切りは / . - 年月日)、日本語(21時44分15秒)、午前/午後・AM/PM(12時の扱いは 12AM=0時・12PM=12時)、ISO(T区切り・Z/±hh:mm は日本時間に直す)、全角数字・：・／、曜日((月)・月曜日)の読み飛ばし、年のない M/D を読む。A/B/YYYY は、AM/PMがあれば月/日/年、なければ日/月/年(どちらかが12超ならそれで決める)。範囲外(月13・25時など)は null。ccfoliaTimeTextToStamp はこれで読み、年が分かれば標準表記(秒がなければ秒なし)にそろえ、読めなければ元の文字列を返す。旧実装は『YYYY/MM/DD HH:MM:SS』決め打ちで、2026/11/2 21:44→『21:44:undefined』、2026-11-02 21:44:15→『aN-undefined/undefined・…』のように壊れた文字列を作っていた(実測)。Critical Stageの取り込みも同じ関数に統一(旧は専用の正規表現)。formatCocofoliaTimestamp は ss が null なら秒を付けない。dvParseTime は parseLooseDateTime を使うので、保存済みの元の文字列(年なし・旧形式)も読める。年なしは年2000の仮置きで日付キーを作り(y=null)、ラベルは年・曜日なしの形に落とす。【読めない時刻の通知】autoInsertDateDividersが、時刻の文字列はあるのに読めなかった発言を数え、件数と例(24字まで)をトーストで知らせる(textContentで出すので、ログ由来の文字列でも安全)。【既知の限界】(1)すでに壊れた文字列で保存されたログは復元できない。(2)年のない時刻は、表示を標準表記にそろえられない(年が決まらないため)。(3)日/月/年と月/日/年の判別はヒューリスティック(AM/PMなしで両方12以下なら日/月/年)。(4)時刻のみ(21:44)で日付がない書式は読めない。' },
+        { version: '1.18.0.1', note: '公開v1.18.0(日付の区切り線の自動挿入)の内部記録。【仕様(レイと決定)】日が変わる基準は朝4時(ソシャゲに倣う・固定)/ラベルの書式は選べる/区切り線モードに入ると、ヘッダーの下に#dv-auto-barが出て、そこの「自動で入れる」で実行。【部品】#dv-auto-bar(body.divider-mode-activeのときだけdisplay:flex。印刷・閲覧専用では非表示/除去、ダークモード対応)内に、書式select(#dv-auto-fmt)・「最初の日にも入れる」(#dv-auto-first、初期ON)・実行ボタン(#dv-auto-btn)。書式は DV_DATE_FORMATS(ymd-w/md-w/jp-ymd-w/jp-md-w/jp-md/iso の6つ)で、選択は localStorage の logtheater_dv_date_fmt に保存(読み書きはtry/catch)。アイコンは内蔵Lucideに無いため絵文字の📅を使用。【判定】dvParseTime: 発言のtime(「YY-M/D・HH:MM:SS」。2桁年は2000年代、4桁年も可)を読み、時刻から4時間を引いたUTC日付を『その日』とする(3:59は前日・4:00から翌日、年またぎ・曜日もDateが計算)。月1-12/日1-31/時0-23の範囲外や、読めない書式(元の文字列のまま保持される旧形式など)は『時刻なし』として飛ばす。logDataの並び順どおりに、直前の(時刻のある)発言と日付キーが違うところを日付の変わり目とする(追記読み込みで並びが前後しても、並び順で比べるだけ)。最初の日はチェックがONのときだけ入れる。【反映】autoInsertDateDividers: 今のsceneDividersを写した配列nextに書き換え、変更があるときだけ hideDividerPanel→pushUndo→sceneDividers=next(Undoは1回で戻る)。新しい線は createDividerEl を該当の行(row-ID)の前へinsertBefore、既存の線は refreshDividerLabel でラベルだけ更新(全行の描き直しはしない)。同じ位置(beforeId)に線があるときは新しく作らず、ラベル先頭に日付を足す(シーン名は残る)。その線に別書式の日付ラベル(6書式のどれかと一致)があれば、今の書式に置き換える=押し直しても重複しない。ラベルが上限(DV_MAX_LABELS=6)なら飛ばして件数を知らせる。変更なしならUndoを積まない。【閲覧専用】stripForViewerの除去リストに#dv-auto-barを追加(区切り線モード自体が閲覧専用に無いが、念のため)。【注意】保存HTMLは書式selectの選択肢もDOMごと保存するので、initDividerAutoBarは最初に選択肢を空にしてから作り直す(開き直すたびに二重に増えるのを実測で見つけて修正)。【既知の限界】時刻の書式が標準以外(元の文字列のまま取り込まれたもの)のログでは、その発言を使えない。日付の基準時刻(4時)は固定で、画面からは変えられない。' },
+        { version: '1.17.1.1', note: '公開v1.17.1(閲覧専用HTMLでキャラ設定が空になる不具合の修正)の内部記録。【症状】閲覧専用HTMLでキャラ設定を開くと、見出しと「閉じる」だけで、キャラの表示切替の一覧が出ない。レイの実ファイル(連呪忌譚の閲覧専用HTML)をChromiumで開いて再現: #char-checkbox-containerにはキャラ15件が入っているのに、親の#char-list-viewが display:none(0x0)。【原因】downloadHTMLは書き出し時のライブDOMをそのまま複製する。キャラ設定の3つのタブ(表示切替/立ち絵・画像管理/スタイル設定)は switchTab が各ビューの hidden クラスを付け外しするため、書き出し直前に「立ち絵・画像管理」か「スタイル設定」を開いていると、複製の #char-list-view に hidden が焼き付く。通常の保存HTMLはタブのボタンが残るので切り替えられるが、閲覧専用HTMLは stripForViewer が #tab-icons/#tab-char-style/#tab-visibilityの並ぶタブ列を消すので、一覧を出し直す手段が無く空になっていた。デモや、書き出し前にキャラ設定を開いていないログでは再現しない(状態依存だったため最初は再現できなかった)。【修正】(1)downloadHTMLの複製処理(html/viewer共通)で、#char-list-view から hidden を外し、#icon-list-view と #char-style-view に hidden を付け、タブのボタン3つのクラスも「表示切替が選択中」に戻す。(2)stripForViewerでも、#char-list-view の hidden を外す(複製処理に依らず閲覧専用を安全にするため)。(3)openCharModal で IS_VIEWER のときは switchTab(\'visibility\') を呼ぶ(新しいファイルは(1)で足りるが、念のため)。【確認】修正後のツールで、キャラ設定のタブを「スタイル設定」にしたまま閲覧専用HTMLを書き出し→開き直して、一覧が出て、チェックで発言の表示・非表示が切り替わること。通常の保存HTMLを書き出して開き直しても、キャラ設定が「表示切替」で始まること。【既知の限界】すでに書き出し済みの閲覧専用HTML(コードごと古い)は、このツールの更新では直らない。元のログから書き出し直す必要がある(公開ノートに記載)。' },
         { version: '1.17.0.1', note: '公開v1.17.0(ココフォリアの2つの書き出し形式への対応)の内部記録。【2形式】(A)立ち絵つき: <article class="message" data-channel>+.avatar-image-N(styleに画像)、発言は.message-text(white-space:pre-wrap、改行は生の\\n)、タブ表示名は[メイン]等。(B)<p>形式に時刻が付いたもの: <p style="color:..."><span> [main]</span><span>名前</span> <time class="timestamp">YYYY/MM/DD HH:MM:SS</time> :<span>本文(改行は<br>)</span></p>、アイコンなし、タブはID(main/info/other)で[ ]付き。【実測(jsdomでツールを動かして確認)】A: 発言の生の改行がそのまま入り、HTML表示で詰まる(「1d100&lt;=76 【正気度ロール】⏎(1D100…」が一行になり、全体が1つのダイス行扱いで成功バッジが付く/「　　ｵｰｳﾞｧｰﾄﾞ⏎「お前らみたいな…」」の2行目がつながる)。B: 旧parse()はspan直下だけを見るので本文は読めていたが、<time>を見ておらず時刻がnull、タブ名が「[main]」のまま(Aの同じ部屋のログと別タブ扱い)。【対応】補助関数を3つ追加: ccfoliaTimeTextToStamp(表示済み時刻→「26-10/14・11:18:09」。Aの既存処理を共通化、挙動は同じ)、normalizeCcfoliaChannelName([ ]を外し、main/info/otherのときだけメイン/情報/雑談に直す)、plainTextToMsgHtml(escapeHtml後に改行を<br>へ)。parseCocofoliaNewHTMLは本文と.roll-resultをplainTextToMsgHtmlに通し、時刻は共通関数を使う。parse()は直下の<time>があれば時刻を読み、その場合だけタブ名も整える(時刻なしの従来の旧形式は、タブ名も含めて従来どおり=既存ログの見た目を変えないため)。【確認済み】A/Bとも22件・タブ3つ、Bで時刻が入ること、Aで改行→<br>とダイス行の分割が正しいこと、A+Bを「ログを追加」でつなげると全件重複扱いで追加0件になること。【既知の限界】speaker「system」の行(ダイスシンボル変更・侵蝕率の増減など)は、従来どおり発言者「system」として取り込む(JSON形式はsystemを捨てるが、HTML形式は元から残す挙動のため変えていない)。' },
         { version: '1.16.0.1', note: '公開v1.16.0(PDF出力でもログのアイコンを使う)の内部記録。【背景】PDF出力(印刷用のprint-portrait)は、これまで差分(exprImageFor)とcharIcons[m.char]だけを見て、取り込んだログの発言ごとのアイコン(m.icon)は使っていなかった(画面表示はrefreshRowPortraitで差分→m.icon→charIconsの順)。クリステ/ココフォリアの新形式のログは、アイコンがm.iconにしか入らないので、PDFでは立ち絵が出なかった。【対応】PDFも画面と同じ優先順位(差分→m.icon→charIcons[m.char])にした。m.iconのときだけ、getIconPosFor(m.char)の切り抜き位置(v1.15.0のcharStyles[キャラ].iconPos)をiconPosCssでbackground-size/positionに直してインラインで当てる(印刷用の.print-portraitは元がcover+center。インラインなのでdata-log-iconのCSS規則には頼らない)。差分の画像とcharIconsは切り抜き済みなので対象外=これまでどおり。メイン以外のタブにはもともとアイコンがない。【既知の限界】PDFのcharIconsの引き方はこれまでどおりm.charのみ(画面はリーダー→本人の順)。ただしグループ統合のときcharIconsがメンバーにも写されるので、通常は同じ見た目。' },
         { version: '1.15.0.1', note: '公開v1.15.0(ログのアイコンの切り抜き位置の調整)の内部記録。【背景】取り込んだログの発言ごとのアイコン(m.icon)は元画像のまま(クリステの立ち絵など縦長)で、.char-portraitのbackground-size:cover+position:centerで中央基準に切り抜かれ、顔が切れる。自分でアップロードした立ち絵(charIcons)と差分(charExprs)はstartCrop/applyCropで256px四角に切り抜き済みなので対象外。【保存】charStyles[キャラ].iconPos={l,t,a,b}(全て元画像に対する割合。l,t=範囲の左上、a=一辺÷画像の幅、b=一辺÷画像の高さ)。charStylesの中に置いたので、char-styles-storage経由で、HTML保存・自動保存(buildStorageTags)・再読み込み(parseFromStorage/restore)・グループ統合(charStyles[m]={...srcStyle})にそのまま乗る(新しい保存タグ・プレースホルダは足していない=旧バージョンの保存HTMLとの互換も変わらない)。applyCharStylesはfont/bg/boldしか見ないので影響なし。設定の引き継ぎは、スタイルの読み取りでsanitizeIconPosを通して、数値だけを受け付ける。引き継ぎ適用側はcharStyles[m]={...st}なので、iconPosも一緒に入る。【表示】割合→CSS: background-size=(100/a)% (100/b)%、background-position=(l/(1-a))% (t/(1-b))%(%は「枠−画像」に対する割合のため。a,bが1に近いときは50%)。キャラごとのCSSを1枚の<style id=icon-crop-style>にまとめて、.char-portrait[data-log-icon="1"].pc-名前 に当てる(発言の数だけ個別に書き換えない)。refreshIconsの頭で作り直すので、読み込み・復元・引き継ぎ・グループ変更のどの経路でも反映される。data-log-iconは、createRowのm.icon適用時と、refreshRowPortraitで(差分の画像でなくitem.iconのとき)だけ付く。別名キャラ(グループ)は、リーダー→本人の順でcharStylesを引く(既存の流儀)。【画面】renderIconUploadsの各行に、ログにアイコンがあるキャラだけ「アイコン位置」ボタン(設定済みは✓付き)。調整に使う画像は、そのグループでいちばん使われているログのアイコン。モーダル#iconpos-modal: 画像の上の四角をドラッグ(範囲の外を押すとそこが中心になる)、スライダー・ホイール・+/-で大きさ、矢印キーで移動、プレビュー付き、Escで閉じる。決定したとき、初期(中央いっぱい)と同じ位置なら設定を消す。「位置を戻す」で設定を消す。行のtrashボタンの取得を、querySelector(button)から.icon-del-btnに変えた(新しいボタンが先に来ても取り違えないため)。【対象外・既知の限界】PDF出力は、これまでもログのアイコン(m.icon)を使わない(charIcons/差分だけ)ため、今回も触っていない。一人のキャラに縦横比のちがうアイコンが混ざっていると、割合なので完全には同じ範囲にならない。' },
@@ -2269,12 +2301,12 @@
         { category: '✏️ 編集機能', title: '発言者の変更', description: '文字編集モードで、発言の名前のタグをクリックすると、話した人（発言者）を別のキャラに変えられます。色は変更先のキャラに合わせて、立ち絵も切り替わります。ログにまだいない新しい名前にもできます。元に戻すで取り消せます。' },
         { category: '✏️ 編集機能', title: '編集機能', description: '発言の直接編集、削除、マーカー装飾、タブ間移動、コンテキストメニューでのスタイル適用が可能です。' },
         { category: '✏️ 編集機能', title: 'Undo / 巻き戻し', description: '最大10件のUndo履歴を保存し、削除・移動・編集を元に戻せるようにしました。' },
-        { category: '✏️ 編集機能', title: 'シーン区切り線', description: '区切り線モードで発言の間をクリックすると区切り線を入れられます。ラベルは1本の線に複数つけられ、線の種類（線・破線・点線・波線・二重線・ジグザグ線）・太さ・色もパネルで変更できます。保存HTML・PDF・テキスト/Markdown出力にも反映されます。' },
+        { category: '✏️ 編集機能', title: 'シーン区切り線', description: '区切り線モードで発言の間をクリックすると区切り線を入れられます。ラベルは1本の線に複数つけられ、線の種類（線・破線・点線・波線・二重線・ジグザグ線）・太さ・色もパネルで変更できます。保存HTML・PDF・テキスト/Markdown出力にも反映されます。区切り線モード中に上へ出る「自動で入れる」を押すと、日付が変わるところに、日付ラベルつきの線をまとめて入れられます。日付が変わる時刻（初期は朝4時）とラベルの書式（2026/11/2（月）・11月2日（月）など）は選べます。' },
         { category: '✏️ 編集機能', title: 'ルビ振り', description: '文字編集モードで「｜文字《ルビ》」と入力するか、文字を選択してボタンを押すとルビを振れます。' },
         { category: '✏️ 編集機能', title: '情報カードモード', description: 'マーカーモードのスタイル編集で、発言ごとに「情報カードモード」をONにして、情報カード・付箋メモ・端末ログ・ナレーション帯の4つの見た目から選べます。ココフォリアの情報タブの描写や手がかりを、会話と区別して読みやすくできます。保存HTML・閲覧専用HTML・PDFにも反映されます。あわせて、その発言だけ表示する名前を差し替えられるので、「手がかり」「書斎の情報」のような項目名にできます（検索・PDF・テキスト/Markdown/xlsxにも反映）。' },
         { category: '✏️ 編集機能', title: 'キャラクタースタイル', description: 'キャラクターごとにフォント、背景色、太字を設定し、スタイルのグループ共有や統合も可能です。' },
         { category: '🔍 検索・目印', title: '検索', description: 'キーワード検索で該当発言へジャンプでき、PC・モバイル両方の画面で使えます。' },
-        { category: '🔍 検索・目印', title: 'シーン一覧ジャンプ', description: '区切り線につけたラベルを一覧にして、押すとその区切り線へジャンプできます。保存したHTMLでも使えるので、長いログの目次として便利です。' },
+        { category: '🔍 検索・目印', title: 'シーン一覧ジャンプ', description: '区切り線につけたラベルを一覧にして、押すとその区切り線へジャンプできます。保存したHTMLでも使えるので、長いログの目次として便利です。日付の線とシーンの線の両方があるときは、「すべて／日付／シーン」で絞り込めます。' },
         { category: '🔍 検索・目印', title: '栞機能', description: '栞を追加して好きな場所に目印をつけ、クリックでその位置へ瞬時にジャンプできます。' },
         { category: '🎲 TRPG特化機能', title: 'ダイス強調', description: 'BCDiceのロール結果を自動検出し、成功・失敗・クリティカル・ファンブルを色付きで強調します。' },
         { category: '📤 書き出し・共有', title: 'ログの概要', description: 'ヘッダーの「概要」ボタンから、キャラクター紹介・GM/PLの名前・使用ルールや版権表記などを書けます。[表示名](URL) のリンク、ルビ、太字、見出し、箇条書き、区切り線に対応し、書く欄の補助ボタンで入力できます。保存HTMLと閲覧専用HTMLに入り、「自動で開く」で、開いたときに表示することもできます。' },
@@ -2447,6 +2479,11 @@
         <!-- シーン一覧パネル（区切り線のラベルからジャンプ） -->
         <div id="scene-list-panel">
             <div class="scene-list-header">🧭 シーン一覧（ラベルを押すとジャンプ）</div>
+            <div id="scene-list-filter" class="scene-list-filter">
+                <button type="button" data-filter="all" class="active">すべて</button>
+                <button type="button" data-filter="date">📅 日付</button>
+                <button type="button" data-filter="scene">🎬 シーン</button>
+            </div>
             <div id="scene-list"></div>
         </div>
 
@@ -2722,7 +2759,7 @@
                             </div>
                             <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-slate-100">
                                 <div class="w-9 h-9 flex-shrink-0 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center"><i data-lucide="separator-horizontal" size="16"></i></div>
-                                <div><p class="font-bold text-sm text-slate-800">区切り線モード</p><p class="text-xs text-slate-500 leading-relaxed mt-0.5">発言と発言の間に区切り線を入れて、シーンを分けられます。ラベルや線の種類・太さ・色を変えられ、ラベルは「シーン一覧」からのジャンプにも使われます。</p></div>
+                                <div><p class="font-bold text-sm text-slate-800">区切り線モード</p><p class="text-xs text-slate-500 leading-relaxed mt-0.5">発言と発言の間に区切り線を入れて、シーンを分けられます。ラベルや線の種類・太さ・色を変えられ、ラベルは「シーン一覧」からのジャンプにも使われます。モード中に上に出る「自動で入れる」で、日付が変わるところに日付の線をまとめて入れることもできます（日付が変わる時刻は選べます。初期は朝4時）。</p></div>
                             </div>
                             <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-slate-100">
                                 <div class="w-9 h-9 flex-shrink-0 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="highlighter" size="16"></i></div>
@@ -2897,6 +2934,15 @@
             </div>
             <button id="scene-list-btn-mobile" class="btn-secondary px-3 scene-list-trigger" title="シーン一覧（区切り線のラベルへジャンプ）"><i data-lucide="list" size="14"></i></button>
             </div>
+        </div>
+
+        <div id="dv-auto-bar">
+            <span class="dv-auto-title">📅 日付の区切り線</span>
+            <label class="dv-auto-field">ラベルの書式 <select id="dv-auto-fmt"></select></label>
+            <label class="dv-auto-field"><input type="checkbox" id="dv-auto-first" checked> 最初の日にも入れる</label>
+            <label class="dv-auto-field" title="前に入れた日付の線が、いまの設定の日付の変わり目とずれているときに、日付のラベルを外してから入れます（シーン名などの日付以外のラベルは残ります）"><input type="checkbox" id="dv-auto-redo" checked> 前に入れた日付の線を入れ直す</label>
+            <button id="dv-auto-btn" type="button" class="btn-secondary px-3">自動で入れる</button>
+            <label class="dv-auto-field">日付が変わる時刻 <select id="dv-auto-cutoff" title="この時刻より前の発言は、前の日として数えます"></select></label>
         </div>
 
         <div id="filter-container" class="filter-section"></div>
@@ -3610,12 +3656,64 @@
             function ccfoliaTimeTextToStamp(txt) {
                 txt = String(txt || '').trim();
                 if (!txt) return null;
-                const [datePart, timePart] = txt.split(' ');
-                if (datePart && timePart) {
-                    const [y, mo, d] = datePart.split('/').map(Number);
-                    return formatCocofoliaTimestamp(y, mo, d, ...timePart.split(':'));
+                const f = parseLooseDateTime(txt);
+                if (f && f.y != null) {
+                    const p2 = (n) => String(n).padStart(2, '0');
+                    return formatCocofoliaTimestamp(f.y, f.mo, f.d, p2(f.h), p2(f.mi), f.s == null ? null : p2(f.s));
                 }
-                return txt;
+                return txt; // 読めない書式(年がないものなど)は、元の文字列のまま
+            }
+
+            // 時刻の文字列を、いろいろな書式から読み取る。読めたら { y(年。ないときnull), mo, d, h, mi, s(秒。ないときnull) }、読めなければ null。
+            // 対応: ろぐしあたーの標準(26-11/2・21:44:15)、2026/11/02 21:44:15、2026-11-02 21:44、2026年11月2日 21時44分15秒、
+            //       午前/午後・AM/PMつき、ISO(2026-11-02T21:44:15+09:00 など。時差つきは日本時間に直す)、年のない 11/2 21:44。
+            //       「日/月/年」と「月/日/年」で迷うとき: AM/PMがあれば月/日/年、なければ日/月/年(どちらかが12より大きければそれで決める)
+            function parseLooseDateTime(raw) {
+                let t = String(raw == null ? '' : raw).trim();
+                if (!t) return null;
+                t = t.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').replace(/／/g, '/').replace(/\s+/g, ' ');
+                const ok = (y, mo, d, h, mi, s) => {
+                    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h < 0 || h > 23 || mi < 0 || mi > 59 || (s != null && (s < 0 || s > 59))) return null;
+                    return { y: y, mo: mo, d: d, h: h, mi: mi, s: s };
+                };
+                // ろぐしあたーの標準表記
+                let m = /^(\d{2}|\d{4})-(\d{1,2})\/(\d{1,2})・(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t);
+                if (m) return ok(m[1].length === 2 ? 2000 + Number(m[1]) : Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4]), Number(m[5]), m[6] == null ? null : Number(m[6]));
+                // 午前/午後・AM/PM
+                let mer = null;
+                const mj = /(午前|午後)/.exec(t);
+                const me = /(?:^|[\s\d])([ap])\.?m\.?(?=$|[\s,])/i.exec(t);
+                if (mj) { mer = mj[1] === '午後' ? 'pm' : 'am'; t = t.replace(mj[0], ' '); }
+                else if (me) { mer = me[1].toLowerCase() === 'p' ? 'pm' : 'am'; t = t.replace(/([\s\d]|^)[ap]\.?m\.?(?=$|[\s,])/i, (all, pre) => pre + ' '); }
+                // 曜日（（月）・(Mon)・月曜日）は読み飛ばす
+                t = t.replace(/[（(][^）)]*[）)]/g, ' ').replace(/[月火水木金土日]曜日?/g, ' ').replace(/\s+/g, ' ').trim();
+                const tm = /(\d{1,2})\s*(?::|時)\s*(\d{1,2})(?:\s*(?::|分)\s*(\d{1,2}))?\s*(?:秒|分)?/.exec(t);
+                if (!tm) return null;
+                let h = Number(tm[1]);
+                const mi = Number(tm[2]);
+                const s = tm[3] == null ? null : Number(tm[3]);
+                if (mer && h >= 1 && h <= 12) h = (h % 12) + (mer === 'pm' ? 12 : 0);
+                const before = t.slice(0, tm.index);
+                const after = t.slice(tm.index + tm[0].length);
+                const tz = /^\s*(Z|[+-]\d{2}:?\d{2})\s*$/i.exec(after);
+                let rest = (tz ? before : before + ' ' + after).replace(/(\d)T\s*$/, '$1').replace(/[,・の]/g, ' ').replace(/\s+/g, ' ').trim();
+                let y = null, mo, d, dm;
+                if ((dm = /^(\d{4})\s*[\/.\-年]\s*(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})\s*日?$/.exec(rest))) {
+                    y = Number(dm[1]); mo = Number(dm[2]); d = Number(dm[3]);
+                } else if ((dm = /^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})$/.exec(rest))) {
+                    const a = Number(dm[1]), b = Number(dm[2]);
+                    y = Number(dm[3]);
+                    if (mer) { mo = a; d = b; } else if (a > 12) { d = a; mo = b; } else if (b > 12) { mo = a; d = b; } else { d = a; mo = b; }
+                } else if ((dm = /^(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})\s*日?$/.exec(rest))) {
+                    mo = Number(dm[1]); d = Number(dm[2]); // 年のない書式は 月/日 とみなす
+                } else return null;
+                if (tz && y != null) { // 時差つき(Zや+09:00)は、日本時間に直す
+                    const sign = tz[1][0] === '-' ? -1 : 1;
+                    const off = tz[1].toUpperCase() === 'Z' ? 0 : sign * (Number(tz[1].slice(1, 3)) * 60 + Number(tz[1].slice(-2)));
+                    const dt = new Date(Date.UTC(y, mo - 1, d, h, mi, s || 0) - off * 60000 + 9 * 3600000);
+                    return ok(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate(), dt.getUTCHours(), dt.getUTCMinutes(), s == null ? null : dt.getUTCSeconds());
+                }
+                return ok(y, mo, d, h, mi, s);
             }
 
             // ココフォリアのタブ名を整える。旧形式の書き出し(<p>形式)は「[main]」のようにカッコ付きで、
@@ -3639,7 +3737,7 @@
             // （閲覧環境のタイムゾーンに依存させず、常にJSTとして統一表示する）
             function formatCocofoliaTimestamp(yyyy, month, day, hh, mm, ss) {
                 const yy = String(yyyy).slice(-2);
-                return `${yy}-${month}/${day}・${hh}:${mm}:${ss}`;
+                return `${yy}-${month}/${day}・${hh}:${mm}` + (ss == null ? '' : ':' + ss); // 秒のない書式は、秒なしのまま
             }
 
             function formatTimeFromEpoch(ms) {
@@ -3796,6 +3894,8 @@
                 getEl('undo-btn').onclick = undo;
                 getEl('move-mode-btn').onclick = toggleMoveMode;
                 getEl('divider-mode-btn').onclick = toggleDividerMode;
+                initDividerAutoBar();
+                initSceneListFilter();
                 initDividerPanel();
                 initSceneList();
                 // ログの概要（キャラ紹介など）
@@ -3939,7 +4039,7 @@
                 const toggleSettings = (e) => { e.stopPropagation(); getEl('filter-container').classList.remove('active'); getEl('save-panel').classList.remove('active'); getEl('settings-panel').classList.toggle('active'); };
                 const toggleSave = (e) => { e.stopPropagation(); getEl('filter-container').classList.remove('active'); getEl('settings-panel').classList.remove('active'); getEl('save-panel').classList.toggle('active'); };
                 const toggleFilterMobile = (e) => { e.stopPropagation(); getEl('settings-panel').classList.remove('active'); getEl('save-panel').classList.remove('active'); getEl('filter-container').classList.toggle('active'); };
-                const openCharModal = () => { getEl('char-modal').classList.remove('hidden'); getEl('char-modal').classList.add('flex'); renderIconUploads(); };
+                const openCharModal = () => { getEl('char-modal').classList.remove('hidden'); getEl('char-modal').classList.add('flex'); if (IS_VIEWER) switchTab('visibility'); renderIconUploads(); };
                 const openHelpModal = () => { getEl('help-modal').classList.remove('hidden'); getEl('help-modal').classList.add('flex'); };
                 const closeHelpModal = () => getEl('help-modal').classList.add('hidden');
 
@@ -4493,6 +4593,180 @@
                 return el;
             }
 
+            // ---- 日付の区切り線を自動で入れる ----
+            // 各発言の時刻を見て、日付が変わる最初の発言の直前に、日付ラベルつきの線を入れる。
+            // 日付が変わる時刻は選べる（初期は朝4時＝深夜0時をまたぐセッションを1日として扱う）。時刻が読めない発言は飛ばす。
+            const DV_DEFAULT_CUTOFF_HOUR = 4;
+            const DV_CUTOFF_KEY = 'logtheater_dv_cutoff_hour';
+            const DV_WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+            const dvWk = (i) => i.w ? `（${i.w}）` : ''; // 年のない時刻は曜日が分からないので、曜日なし
+            const dvP2 = (n) => String(n).padStart(2, '0');
+            const DV_DATE_FORMATS = [
+                ['ymd-w', (i) => i.y == null ? `${i.m}/${i.d}` : `${i.y}/${i.m}/${i.d}${dvWk(i)}`],
+                ['md-w', (i) => `${i.m}/${i.d}${dvWk(i)}`],
+                ['jp-ymd-w', (i) => i.y == null ? `${i.m}月${i.d}日` : `${i.y}年${i.m}月${i.d}日${dvWk(i)}`],
+                ['jp-md-w', (i) => `${i.m}月${i.d}日${dvWk(i)}`],
+                ['jp-md', (i) => `${i.m}月${i.d}日`],
+                ['iso', (i) => i.y == null ? `${dvP2(i.m)}-${dvP2(i.d)}` : `${i.y}-${dvP2(i.m)}-${dvP2(i.d)}`]
+            ];
+            const DV_DATE_FMT_KEY = 'logtheater_dv_date_fmt';
+            // 日付のラベルかどうか（シーン一覧の「日付／シーン」の絞り込みに使う。上の6つの書式をまとめて見分ける）
+            const DV_DATE_LABEL_RE = /^(\d{4}[\/年-])?\d{1,2}[\/月-]\d{1,2}日?(（[日月火水木金土]）)?$/;
+            function isDateLabel(text) { return DV_DATE_LABEL_RE.test(String(text || '').trim()); }
+
+            // 時刻の文字列 → 「cutoff時で区切った日付」。読めない書式なら null（読み取りは parseLooseDateTime）
+            function dvParseTime(t, cutoff) {
+                const f = parseLooseDateTime(t);
+                if (!f) return null;
+                const hasYear = f.y != null;
+                const ms = Date.UTC(hasYear ? f.y : 2000, f.mo - 1, f.d, f.h - cutoff, f.mi, f.s || 0);
+                if (isNaN(ms)) return null;
+                const dt = new Date(ms);
+                const info = { y: hasYear ? dt.getUTCFullYear() : null, m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), w: hasYear ? DV_WEEKDAYS[dt.getUTCDay()] : null };
+                info.key = (info.y || 0) * 10000 + info.m * 100 + info.d;
+                return info;
+            }
+
+            function dvDateText(info, fmtId) {
+                const f = DV_DATE_FORMATS.find(x => x[0] === fmtId) || DV_DATE_FORMATS[0];
+                return f[1](info);
+            }
+
+            function dvCutoffHour() {
+                const v = Number(getEl('dv-auto-cutoff').value);
+                return (isNaN(v) || v < 0 || v > 8) ? DV_DEFAULT_CUTOFF_HOUR : v;
+            }
+
+            function initDividerAutoBar() {
+                // 保存HTMLには、保存時の選択肢がそのまま入っているので、作り直す(増えないように)
+                const sel = getEl('dv-auto-fmt');
+                sel.innerHTML = '';
+                const sample = { y: 2026, m: 11, d: 2, w: '月' };
+                DV_DATE_FORMATS.forEach((f) => {
+                    const opt = document.createElement('option');
+                    opt.value = f[0]; opt.textContent = f[1](sample);
+                    sel.appendChild(opt);
+                });
+                const cut = getEl('dv-auto-cutoff');
+                cut.innerHTML = '';
+                for (let h = 0; h <= 8; h++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(h); opt.textContent = h + ':00';
+                    cut.appendChild(opt);
+                }
+                cut.value = String(DV_DEFAULT_CUTOFF_HOUR);
+                try {
+                    const saved = localStorage.getItem(DV_DATE_FMT_KEY);
+                    if (saved && DV_DATE_FORMATS.some(f => f[0] === saved)) sel.value = saved;
+                    const savedCut = localStorage.getItem(DV_CUTOFF_KEY);
+                    if (savedCut !== null && savedCut !== '' && Number(savedCut) >= 0 && Number(savedCut) <= 8) cut.value = String(Number(savedCut));
+                } catch (e) {}
+                sel.onchange = () => { try { localStorage.setItem(DV_DATE_FMT_KEY, sel.value); } catch (e) {} };
+                cut.onchange = () => { try { localStorage.setItem(DV_CUTOFF_KEY, cut.value); } catch (e) {} };
+                getEl('dv-auto-btn').onclick = autoInsertDateDividers;
+            }
+
+            function autoInsertDateDividers() {
+                const fmtId = getEl('dv-auto-fmt').value;
+                const includeFirst = getEl('dv-auto-first').checked;
+                const cutoff = dvCutoffHour();
+
+                // 日付が変わる最初の発言を探す
+                const targets = [];
+                let prevKey = null, timed = 0, unreadable = 0, sample = '';
+                logData.forEach((d) => {
+                    const info = dvParseTime(d.time, cutoff);
+                    if (!info) {
+                        const raw = d.time == null ? '' : String(d.time).trim();
+                        if (raw) { unreadable++; if (!sample) sample = raw.slice(0, 24); }
+                        return;
+                    }
+                    timed++;
+                    if (info.key !== prevKey) {
+                        if (prevKey !== null || includeFirst) targets.push({ beforeId: d.id, info: info });
+                        prevKey = info.key;
+                    }
+                });
+                // 読めなかった時刻があるときは、どれが読めなかったかを知らせる
+                const warn = unreadable ? '（読めない時刻が' + unreadable + '件あり、飛ばしました。例:「' + sample + '」）' : '';
+                if (!timed) {
+                    showAppToast(unreadable ? '📅 時刻を読み取れませんでした。対応していない書式です（例:「' + sample + '」）' : '📅 時刻の入った発言が見つかりませんでした（時刻のあるログで使えます）', 5500);
+                    return;
+                }
+                if (!targets.length) { showAppToast('📅 日付の変わり目はありませんでした（ログは1日ぶんです）' + warn, 4500); return; }
+
+                // 今の線を写して書き換え、変更があるときだけ反映する
+                const next = JSON.parse(JSON.stringify(sceneDividers));
+                const added = [], updated = [], removedIds = [];
+                let skipped = 0, removedDates = 0, newId = next.length ? Math.max(...next.map(d => d.id)) + 1 : 1;
+
+                // 入れ直し: いまの日付の変わり目と合わない日付ラベルを外す（日付ラベルだけの線は消す。線の見た目を変えてあるものと、日付以外のラベルは残す）
+                if (getEl('dv-auto-redo').checked) {
+                    const targetByAnchor = new Map(targets.map(t => [t.beforeId, t.info]));
+                    for (let i = next.length - 1; i >= 0; i--) {
+                        const dv = next[i];
+                        const ti = targetByAnchor.get(dv.beforeId);
+                        const allowed = ti ? DV_DATE_FORMATS.map(f => f[1](ti)) : [];
+                        const labels = dvLabels(dv);
+                        const kept = labels.filter(l => !isDateLabel(l) || allowed.includes(l));
+                        if (kept.length === labels.length) continue;
+                        removedDates += labels.length - kept.length;
+                        if (!kept.length && !dv.line && !dv.width && !dv.color) { removedIds.push(dv.id); next.splice(i, 1); }
+                        else { dv.labels = kept; delete dv.label; updated.push(dv.id); }
+                    }
+                }
+                targets.forEach((t) => {
+                    const text = dvDateText(t.info, fmtId);
+                    const allTexts = DV_DATE_FORMATS.map(f => f[1](t.info));
+                    const dv = next.find(x => x.beforeId === t.beforeId);
+                    if (!dv) {
+                        const nd = { id: newId++, beforeId: t.beforeId, labels: [text] };
+                        next.push(nd); added.push(nd.id);
+                        return;
+                    }
+                    const labels = dvLabels(dv);
+                    const idx = labels.findIndex(l => allTexts.includes(l)); // 書式ちがいの日付ラベルがあれば、今の書式に置き換える
+                    if (idx >= 0) {
+                        if (labels[idx] === text) return;
+                        labels[idx] = text;
+                    } else {
+                        if (labels.length >= DV_MAX_LABELS) { skipped++; return; }
+                        labels.unshift(text); // 既存の線(シーン名など)があれば、日付を先頭に足す
+                    }
+                    dv.labels = labels; delete dv.label;
+                    if (!updated.includes(dv.id)) updated.push(dv.id);
+                });
+
+                if (!added.length && !updated.length && !removedIds.length) {
+                    showAppToast((skipped ? '📅 ラベルが上限（' + DV_MAX_LABELS + '個）の線があり、入れられませんでした' : '📅 すでに日付の区切り線が入っています（変更なし）') + warn, 4500);
+                    return;
+                }
+                hideDividerPanel();
+                pushUndo();
+                sceneDividers = next;
+                const container = getEl('rows-container');
+                added.forEach((id) => {
+                    const dv = sceneDividers.find(x => x.id === id);
+                    const ref = dv.beforeId === null ? null : getEl('row-' + dv.beforeId);
+                    if (dv.beforeId !== null && !ref) return;
+                    container.insertBefore(createDividerEl(dv), ref);
+                });
+                removedIds.forEach((id) => { const el = getDividerEl(id); if (el) el.remove(); });
+                updated.forEach((id) => {
+                    const el = getDividerEl(id);
+                    const dv = sceneDividers.find(x => x.id === id);
+                    if (el && dv) refreshDividerLabel(el, dv);
+                });
+                updateRowCounter();
+                onDividersChanged();
+                let msg = '📅 日付の区切り線を入れました（新しく' + added.length + '本';
+                if (updated.length) msg += '・既存の線のラベルを' + updated.length + '本';
+                if (removedIds.length) msg += '・ずれた日付の線を' + removedIds.length + '本消去';
+                msg += '）';
+                if (skipped) msg += ' ラベルが上限の' + skipped + '本は飛ばしました';
+                showAppToast(msg + warn, warn ? 6000 : 4500);
+            }
+
             function addDividerAt(beforeId) {
                 const existing = sceneDividers.find(d => d.beforeId === beforeId);
                 if (existing) { openDividerPanel(existing.id, false); return; }
@@ -4838,31 +5112,65 @@
                 if (window.innerWidth < 640) closeSceneList(); // スマホでは一覧が画面を覆うので閉じる
             }
 
+            // 一覧の絞り込み: 'all'(すべて) / 'date'(日付のラベルだけ) / 'scene'(日付以外のラベル。ラベルなしの線もここ)
+            let sceneListFilter = 'all';
+
+            function initSceneListFilter() {
+                const bar = getEl('scene-list-filter');
+                bar.querySelectorAll('button[data-filter]').forEach((btn) => {
+                    btn.onclick = (e) => { e.stopPropagation(); sceneListFilter = btn.dataset.filter; renderSceneList(); };
+                });
+            }
+
             function renderSceneList() {
                 const list = getEl('scene-list');
                 list.innerHTML = '';
                 const items = getOrderedDividers();
+                const filterBar = getEl('scene-list-filter');
                 if (!items.length) {
+                    filterBar.style.display = 'none';
                     list.innerHTML = '<div class="scene-list-empty">区切り線がありません</div>';
                     return;
                 }
-                items.forEach((dv, i) => {
+                // 日付の線と、シーンの線の両方があるときだけ、絞り込みを出す
+                let anyDate = false, anyScene = false;
+                items.forEach((dv) => {
+                    const ls = dvLabels(dv);
+                    if (!ls.length) anyScene = true;
+                    ls.forEach((t) => { if (isDateLabel(t)) anyDate = true; else anyScene = true; });
+                });
+                const showFilter = anyDate && anyScene;
+                if (!showFilter) sceneListFilter = 'all';
+                filterBar.style.display = showFilter ? 'flex' : 'none';
+                filterBar.querySelectorAll('button[data-filter]').forEach((btn) => btn.classList.toggle('active', btn.dataset.filter === sceneListFilter));
+
+                let shown = 0;
+                items.forEach((dv) => {
+                    const labels = dvLabels(dv);
+                    // 絞り込みに合うラベルだけを、元の並びの番号(li)つきで残す（ジャンプで光らせるラベルを合わせるため）
+                    let entries = labels.map((text, li) => ({ text, li }));
+                    if (sceneListFilter === 'date') entries = entries.filter(e => isDateLabel(e.text));
+                    else if (sceneListFilter === 'scene') entries = entries.filter(e => !isDateLabel(e.text));
+                    const noLabel = labels.length === 0;
+                    if (sceneListFilter === 'date' && noLabel) return;
+                    if (sceneListFilter !== 'all' && !noLabel && !entries.length) return;
+
+                    shown++;
                     const item = document.createElement('div');
                     item.className = 'scene-item';
                     if (DV_COLOR_RE.test(dv.color || '')) item.style.borderLeftColor = dv.color;
                     const num = document.createElement('span');
                     num.className = 'scene-item-num';
-                    num.textContent = String(i + 1);
+                    num.textContent = String(shown);
                     const chips = document.createElement('span');
                     chips.className = 'scene-chips';
-                    const labels = dvLabels(dv);
-                    (labels.length ? labels : ['（ラベルなし）']).forEach((text, li) => {
+                    (noLabel ? [{ text: '（ラベルなし）', li: undefined }] : entries).forEach((e) => {
                         const chip = document.createElement('button');
                         chip.type = 'button';
-                        chip.className = 'scene-chip' + (labels.length ? '' : ' empty');
-                        chip.textContent = text;
-                        chip.title = text;
-                        chip.onclick = (e) => { e.stopPropagation(); jumpToDivider(dv.id, labels.length ? li : undefined); };
+                        chip.className = 'scene-chip' + (noLabel ? ' empty' : '');
+                        chip.textContent = e.text;
+                        chip.title = e.text;
+                        chip.onclick = (ev) => { ev.stopPropagation(); jumpToDivider(dv.id, e.li); };
                         chips.appendChild(chip);
                     });
                     item.appendChild(num);
@@ -6141,8 +6449,7 @@
                         const timeEl = article.querySelector('.chat-time');
                         if (timeEl) {
                             const txt = timeEl.textContent.trim();
-                            const tm = /^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})$/.exec(txt);
-                            time = tm ? formatCocofoliaTimestamp(tm[1], Number(tm[2]), Number(tm[3]), tm[4].padStart(2, '0'), tm[5], tm[6]) : (txt || null);
+                            time = ccfoliaTimeTextToStamp(txt); // いろいろな書式を読み、標準表記にそろえる(読めなければ元の文字列)
                         }
 
                         const textEl = article.querySelector('.chat-text');
@@ -8420,7 +8727,7 @@
                 ['#home-view', '#setup-screen', '#move-menu', '#speaker-menu', '#style-context-menu', '#divider-style-panel',
                  '#pdf-modal', '#word-cloud-modal', '#crop-modal',
                  '#exit-demo-btn', '#title-edit-btn', '#append-log-btn', '#append-log-input', '#edit-btn-group', '#pc-save-btn', '#save-panel', '#mb-nav-save',
-                 '#overview-editor', '#ov-preview-label', '#carryover-bar', '#carryover-modal'].forEach(rm);
+                 '#overview-editor', '#ov-preview-label', '#carryover-bar', '#carryover-modal', '#dv-auto-bar'].forEach(rm);
 
                 // ランディングページ用のスクリプト（リリースノート・機能一覧）。メインのスクリプトとは別物
                 Array.from(clone.querySelectorAll('script')).forEach((s) => {
@@ -8434,6 +8741,9 @@
 
                 // キャラクター設定は「表示切替」だけ残す
                 ['#tab-icons', '#tab-char-style', '#icon-list-view', '#char-style-view'].forEach(rm);
+                // 表示切替の一覧は必ず見える状態にする（タブのボタンを消すので、隠れたままだと戻せない）
+                const charListView = clone.querySelector('#char-list-view');
+                if (charListView) charListView.classList.remove('hidden');
                 const tabVisibility = clone.querySelector('#tab-visibility');
                 if (tabVisibility && tabVisibility.parentElement.children.length === 1) tabVisibility.parentElement.remove();
                 const closeCharBtn = clone.querySelector('#close-char-modal-btn');
@@ -8533,6 +8843,16 @@
                             const cloneLoading = clone.querySelector('#loading-overlay');
                             if (cloneLoading) { cloneLoading.classList.add('hidden'); cloneLoading.classList.remove('flex'); }
                             
+                            // キャラ設定のタブ(表示切替/立ち絵・画像管理/スタイル設定)は、最後に開いていた状態がそのまま複製されてしまう。
+                            // 閲覧専用HTMLはタブのボタンを取り除くので、一覧が隠れたままだと戻せず空のパネルになる。書き出しでは必ず「表示切替」に戻す
+                            {
+                                const lv = clone.querySelector('#char-list-view'); if (lv) lv.classList.remove('hidden');
+                                ['#icon-list-view', '#char-style-view'].forEach((s) => { const e = clone.querySelector(s); if (e) e.classList.add('hidden'); });
+                                const tabOn = 'flex-1 px-4 py-3 text-sm font-bold border-b-2 border-blue-500 text-blue-600';
+                                const tabOff = 'flex-1 px-4 py-3 text-sm font-bold text-slate-400';
+                                [['#tab-visibility', tabOn], ['#tab-icons', tabOff], ['#tab-char-style', tabOff]].forEach(([s, c]) => { const e = clone.querySelector(s); if (e) e.className = c; });
+                            }
+
                             if (format === 'viewer') {
                                 stripForViewer(clone);
                                 fileName = fileName.replace('_formatted_', '_viewer_');
