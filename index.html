@@ -709,29 +709,26 @@
         /* 自分用のボタン(ヘッダー)。自分用モードのときだけ出る。書き出しには残さない */
         #personal-erosion-btn { display: none; }
         body.personal-mode #personal-erosion-btn { display: inline-flex; }
-        /* 侵蝕率グラフ(自分用)のポップアップ */
+        /* 侵蝕率グラフのポップアップ。グラフの中は、画像で保存したときと同じ見た目にするため、ダークモードでも白い台紙にする */
         .er-modal { position: fixed; inset: 0; z-index: 170; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .er-panel { background: #fff; color: #1e293b; border-radius: 16px; width: min(980px, 100%); max-height: 92vh; overflow: auto; padding: 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
-        .er-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+        .er-panel { background: #fff; color: #1e293b; border-radius: 16px; width: min(1100px, 100%); max-height: 94vh; overflow: auto; padding: 14px 18px 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+        .er-head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+        .er-head .er-title { flex: 1 1 auto; min-width: 0; }
+        .er-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 8px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .er-btn:hover { background: #f1f5f9; }
         .er-close { border: none; background: #f1f5f9; border-radius: 8px; width: 30px; height: 30px; font-size: 16px; cursor: pointer; color: #475569; }
         .er-legend { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 8px; }
         .er-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; background: #fff; cursor: pointer; color: #1e293b; }
         .er-chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .er-chip small { font-weight: 600; color: #64748b; font-size: 10px; }
         .er-chip.off { opacity: 0.35; }
+        .er-chart { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
         .er-chart svg { width: 100%; height: auto; display: block; }
-        .er-chart .er-axis text { fill: #64748b; font-size: 11px; }
-        .er-chart .er-grid { stroke: #e2e8f0; stroke-width: 1; }
-        .er-chart .er-line100 { stroke: #ef4444; stroke-width: 1.2; }
-        .er-chart .er-lineX { stroke: #f59e0b; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
-        .er-chart .er-scene { fill: #b45309; font-size: 10px; font-weight: 700; cursor: pointer; }
-        .er-chart circle { cursor: pointer; }
+        .er-chart circle, .er-chart .er-click { cursor: pointer; }
         .er-note { font-size: 10px; color: #64748b; margin-top: 6px; line-height: 1.5; }
         body.dark-mode .er-panel { background: var(--dm-panel); color: var(--dm-text); }
-        body.dark-mode .er-close { background: var(--dm-border); color: var(--dm-text); }
+        body.dark-mode .er-close, body.dark-mode .er-btn { background: var(--dm-border); color: var(--dm-text); border-color: var(--dm-border); }
         body.dark-mode .er-chip { background: var(--dm-panel); border-color: var(--dm-border); color: var(--dm-text); }
-        body.dark-mode .er-chart .er-grid { stroke: var(--dm-border); }
-        body.dark-mode .er-chart .er-scene { fill: #fbbf24; }
         #dv-personal-row { display: none; flex-basis: 100%; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding-top: 6px; border-top: 1px dashed #fda4af; }
         body.personal-mode #dv-personal-row { display: flex; }
         body.dark-mode #dv-personal-row { border-top-color: var(--dm-border); }
@@ -2244,6 +2241,7 @@
     // 公開バージョンが上がったら(例: 1.12.6)、4桁目は1から数え直して 1.12.6.1 から始める。
     // ============================================================
     const HIDDEN_CHANGELOG = [
+        { version: '1.20.0.3', note: '【非公開】侵蝕率グラフの見やすさ改善と画像保存。公開版はv1.20.0のまま(公開ノートには載せない)。【画面の文言】レイの依頼で、画面に出る「自分用」の文字を消した(ヘッダーのボタンのtitle・グラフの見出し・モードのON/OFFのお知らせ。お知らせは「隠し機能をオン/オフにしました」)。コードのコメントと、この隠し履歴には残してある(画面には出ない)。【見やすさ】(1)シーン番号が混み合うので、3段に自動で振り分ける(各段で、前の文字の右端に3px以上あければ同じ段に置く。なければ最も空いている段)。(2)線の右端に、名前(10字まで、超えれば…)と最終値を直接書く。上下で近いラベルは14px以上あくようにずらし、ずらしたときは短い連結線を引く。(3)100%より上を、うっすら赤く塗る。(4)シーンの範囲を、1つおきにうっすら帯にする。(5)線や凡例にカーソルを乗せると、その人だけ濃く、ほかは薄く(opacity 0.16)。(6)横軸の両端に『発言 1』『発言 N』、タイトルとログ名を図の中に入れた。(7)図を大きく(1040x500、ポップアップ幅は最大1100px)。【画像で保存】PNG(2倍=2080x1000、白背景)とSVG。グラフの色・文字・太さをCSSでなく属性で直接指定しているので、SVGを単体で書き出しても同じ見た目になる(以前はCSSのクラスに頼っていたので、書き出すと崩れる作りだった)。凡例で隠した線は、画像でも隠れる(display:none付きでシリアライズ)。保存の直前にホバーの薄い表示を解除する。PNGは、SVGの文字列をdata URLにしてImageに読み込み→canvasに2倍で描く→toBlob(外部のリソースが無いのでcanvasは汚れない)。ダークモードでも、グラフの台紙は白(画像と同じ見た目にするため)。【確認】実ログ(背教者の献身)で、PNGは2080x1000の正しい画像、SVGにxmlnsと値が入る、1人を隠して保存するとdisplay:noneが入る、右端ラベルの最小間隔14px、シーン番号の各段で隣との余白が2.8px以上。【テストでの注意】SVGの<text>のtextContentには子の<title>の文字も含まれるので、文字数の計算には firstChild.nodeValue を使う。' },
         { version: '1.20.0.2', note: '【自分用・非公開】侵蝕率のグラフ(公開ノート・機能一覧・ヘルプには載せない。公開版はv1.20.0)。【出し方】自分用モード(ランディングのバージョン表示を3秒以内に7回押す)がONのとき、ヘッダーの「シーン一覧」の隣に「📈 侵蝕率」(#personal-erosion-btn)、区切り線モードのバーの自分用の段に「📈 侵蝕率グラフ」(#dv-erosion-btn。ヘッダーのボタンが出ないスマホ幅でも使えるように)。【データ】collectErosion: 全発言を順に見て、EROSION_RE(「[ 名前 ] 侵蝕率 : 51 → 54」。『侵蝕』『浸蝕』・『率』あり/なし・コロンは半角/全角・矢印は→＞>を許す)に合う発言を集める。『蝕』を含まない発言は先に除く(3000発言でも軽い)。発言者はsystemに限らない。名前はnameVariantKey(表記ゆれの判定と同じ。空白・全角半角・大文字小文字・中黒を無視)で同じ人にまとめる(連呪忌譚の「六道 稲美」と「六道　稲美」は1人になる)。系列ごとに events:[{x(発言の並び順の番号), id, before, after}]。グラフの色は、同じ名前(同じキー)の発言者の色を使い、白っぽい(輝度0.85超)・他と重なる・色が取れないときはパレット(ER_PALETTE)から。同じログでシーン見出し(parseSceneHeader)も集めて、縦の点線にする。parseSceneHeaderには、『シーン』を含まない発言を最初に除く早期終了を足した(全発言を調べるため)。【描画】openErosionGraph: SVGを createElementNS で作り、#erosion-modal(data-personal属性。z-index 170)に出す。横軸=発言の順番、縦軸=侵蝕率(最小は max(0, 最小値-10を10刻みで切り下げ)、最大は max(120, 最大値+10を10刻みで切り上げ))。線は階段状(次の変化まで値が続く)で、最初の変化の『前』の値から始まり、最後はログの終わりまで伸ばす。途中の書き換え(前の変化の後と次の変化の前がちがう)は縦の飛び。100%は赤い実線、130/160/190%はうっすら点線。シーン番号は2段に交互に置いてかさなりを減らす。点(r=3.2)に<title>で『名前 50% → 54%』、点を押す/シーン番号を押すと、モーダルを閉じてその発言へジャンプ(.bubble[data-id]へscrollIntoView + highlight-jump を2.5秒)。凡例(最終・最大・回数)を押すと、その人の線を隠す/出す。Escと背景クリックと✕で閉じる。ダークモード対応。【実ログで検証】背教者の献身(3093発言): 侵蝕のsystem発言74件が全件、形が合った(合わないものは0件)。佩芽 怜 36→139(最大159, 17回)、黒峰 仁 51→81(最大141, 23回)、イリンカ・ドラキュレシュティ 50→163(最大163, 20回。途中 i=1000 で65→56の飛び)、丁嵐 遥 37→83(最大112, 14回)。Pythonで別に集計した値と、凡例の値・点の数(74)・シーン印の数(20)が全て一致。連呪忌譚(1773発言)では57件、4人(六道 稲美・豊朽 深景・哀川 美琴・深山 灯)。【配布物に残さない】ヘッダーのボタン・自分用の段・モーダルはdata-personal属性なので、書き出し(保存HTML・閲覧専用)の複製で取り除かれる(書き出して、ボタンの要素が無いことと、開き直して発言・線が復元されることを確認)。【既知の限界】(1)侵蝕率の値が出るのは、ココフォリアのステータス変更のシステムメッセージ(「[ 名前 ] 侵蝕率 : A → B」)だけ。発言の中の「侵蝕率+5」や、キャラ駒のパラメータの数値は拾わない。(2)ステータスの名前が『侵蝕率』『侵蝕』以外(他のシステムのHPなど)は対象外。必要なら EROSION_RE を一般化して、HP・MPなどのグラフにできる。(3)横軸は時刻ではなく発言の順番(このログには時刻が入っていないため)。' },
         { version: '1.20.0.1', note: '公開v1.20.0(表記ゆれのキャラ名をまとめる)の内部記録。【判定】nameVariantKey = NFKC正規化→小文字→空白(\\sに加え、ゼロ幅\\u200b-\\u200d・\\ufeff)と中黒(・･·‧)を取り除いた文字列。この値が同じで表記が2種類以上ある発言者名を、候補(findNameVariants)にする。ひらがな/カタカナは同一視しない。括弧の付記((回想)など)を無視する案は、実ログ(背教者の献身)で「(回想)杭居 重光」「(回想)汲上献」のように、わざと別の役として書き分けた名前があるため採用しなかった。実ログでの検証: 連呪忌譚=「六道 稲美」292発言/「六道　稲美」94発言(全角スペース。レイが手作業で統合グループにしていた)を1組検出。背教者の献身(31種・3093発言)は候補0組で、「黒峰 仁」「黒峰　凛」は別人のまま。【候補の並び】発言数の多い順、同数なら全角スペースのない表記を先に。先頭がまとめる名前の初期値。【画面】キャラ設定の「表示切替」の上(#name-variants-card、閲覧専用では除去/出さない)。候補ごとに名前のラジオ(発言数と、半角/全角スペース・全角英数などのちがいを添える)、「この名前にまとめる」「別のキャラとして扱う」。2組以上のときは「すべて、選んだ名前にまとめる」。「別のキャラとして扱う」は localStorage logtheater_nv_dismissed に正規化キーを保存(ログをまたいで、その組を出さない)。renderCharList の最後で描き直す。新しくログを読み込んだ直後(commitParsedLog の置き換えの経路)だけ notifyNameVariants でトースト(追記読み込み・保存からの復元では出さない)。【まとめる処理】applyNameMerges: (1)発言のcharをまとめ先に書き換え、色(d.color)もまとめ先の発言の色にそろえる。立ち絵(d.icon)は同じキャラなので残す。(2)charStyles/charIcons/charExprs: まとめ先に無ければ元の名前の設定を引き継ぎ、元の名前の分は削除。hiddenCharsからも元の名前を外す。(3)charGroups: 元の名前が代表ならメンバーをまとめ先のグループ(getGroupLeader(target))へ移し、メンバーなら所属グループから外す(空になったグループは削除)。(4)全行を描き直し(スクロール位置を保つ)、renderCharList/renderIconUploads/renderCharStyleList。複数組でもUndoは1回。【Undoの拡張】pushUndo(extra)で、charStyles・charGroups・charIcons・charExprs・hiddenChars を一緒に記録し、undo()で戻す(従来のUndoの記録は、発言・区切り線・場所の一覧だけだった)。charIcons/charExprsは画像のデータURLの文字列を共有する浅いコピーなので重くならない。通常のpushUndo()は従来どおり。【確認(本物のChromium)】13種の名前での検出(誤検出なし)、まとめる/すべてまとめる/Undo/別のキャラとして扱う、色の統一、実ログ(連呪忌譚の1773発言+統合・スタイル・立ち絵)で代表側/メンバー側のどちらに統合しても、グループ解消・設定引き継ぎ・Undoで完全復元(保存データで比較)。【テストでの注意】カードのセレクタは .nv-card の子が見出し・説明・候補…の順なので nth-child がずれやすい。【既知の限界】文字そのものがちがう表記ゆれ(旧字体・読みちがい・「イリンカ」と「音巻イリンカ」)は見つけない(自動で決めると別人を巻き込むため)。必要なら既存の「統合」を手で使う。' },
         { version: '1.19.1.2', note: '【自分用・非公開】シーン見出しの発言から区切り線を自動で入れる機能(公開ノート・機能一覧・ヘルプには載せない。公開版はv1.19.1のまま)。【仕様(レイの要望)】GMが「シーン3-2<br>残響<br>登場PC:丁嵐遥」のように1つの発言で書くシーン見出しの直前に、ラベル「シーン3-2『残響』」の区切り線を引く。【判定】parseSceneHeader: rawMsg(msgは改行が消えているので使わない)を <br>・改行で行に分け、各行のタグを外し・文字参照(&amp;など)を戻し・前後の空白(nbsp含む)を取る。1行目が SCENE_HEADER_RE(ちょうど「シーン」＋番号。番号は数字をハイフンでつないだもの、全角数字・‐‑–−ー－のハイフン・空白ゆれを許す)で、2行目(タイトル)が空でないときだけ見出しとする。3行目以降(登場PC：/登場PC:/マスターシーン/末尾の空行など)は見ない。発言者・タブでは絞らない(PC・NPCも見出しを書くため)。番号は半角数字と-にそろえる。ラベルは60字まで(DV_LABEL_MAX_LEN)なので、長いタイトルは「…」で丸める。【誤爆しない】実ログ(背教者の献身 第2話、3093発言)で「シーン」で始まる発言は45件、うち見出しは20件、残り25件は雑談(シーン終了×21、シーン攻撃ｸﾙｰ？ 等)で、1行目がちょうど「シーン＋番号」の条件で1件も拾わないことを確認。【反映】autoInsertSceneDividers: 該当する発言の直前(beforeId)に線を作る。同じ位置に既存の線があれば、新しく作らずラベルを後ろに足す(日付ラベルがあればその後ろ。シーン名・手書きのラベルは残る)。同じ番号(接頭辞『シーンN』)のラベルが既にあれば、今のタイトルに置き換える(押し直しても重ならず、タイトルを直した発言にも追従)。同じ番号のシーンが複数あっても(実ログに『シーン2-1』が2つ)、線は発言ごとに別。変更がなければUndoを積まない。日付線と共通の反映処理を commitDividerChanges に切り出した(hideDividerPanel→pushUndo→DOM反映→updateRowCounter→onDividersChanged)。【出し方(隠し)】自分用モード: ランディングのバージョン表示(#app-version-badge)を3秒以内に7回押すと切り替わる(トーストでお知らせ)。localStorage logtheater_personal に保存。ONのとき body.personal-mode が付き、区切り線モードのバー(#dv-auto-bar)の中の自分用の段(#dv-personal-row、data-personal属性)が出る。【配布物に残さない】downloadHTMLの複製で、[data-personal]の要素を取り除き、body の personal-mode クラスも落とす(保存HTML・閲覧専用の両方。書き出して確認済み)。【つまずき(実測)】取り除いたボタンを initPersonalMode が getEl で探して onclick を付けようとし、通常の保存HTMLでは getEl が null を返す(閲覧専用だけはダミーdivを返す)ため例外で起動が止まり、発言が1行も出なくなった。日付線の退行テストで発見。ボタンとバッジを document.getElementById で探し、無ければ何もしないに直した。【教訓】書き出しの検証は文字列の有無だけでなく、書き出したファイルを開き直して発言行・区切り線が復元されること(保存HTML・閲覧専用の両方)まで確認する。【確認】13ケース(全角・空白・文字参照・長いタイトル・誤爆しそうな文)、実ログ20件を、アプリと別の経路(Python)で作った期待値と全件一致、余計な線0本、押し直しで変更なし、Undoで元に戻る、シーン一覧(長いタイトルは折り返し)・ジャンプ、日付線・入れ直し・絞り込みの退行なし。' },
@@ -2967,7 +2965,7 @@
                     <div id="search-results" class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 shadow-2xl rounded-xl hidden z-[60] max-h-96 overflow-y-auto"></div>
                 </div>
                 <button id="scene-list-btn" class="btn-secondary scene-list-trigger" title="シーン一覧（区切り線のラベルへジャンプ）"><i data-lucide="list" size="14"></i> シーン一覧</button>
-                <button id="personal-erosion-btn" data-personal="1" class="btn-secondary" title="侵蝕率の推移のグラフ（自分用）">📈 侵蝕率</button>
+                <button id="personal-erosion-btn" data-personal="1" class="btn-secondary" title="侵蝕率の推移のグラフ">📈 侵蝕率</button>
             </div>
             <div id="header-right-pc" class="flex items-center gap-2">
                 <button id="pc-open-help-modal-btn" class="btn-secondary px-3" title="操作ボタンの説明"><i data-lucide="circle-help" size="14"></i></button>
@@ -4961,81 +4959,140 @@
                 if (!data.series.length) { showAppToast('📈 侵蝕率の記録が見つかりませんでした（「[ 名前 ] 侵蝕率 : 51 → 54」の形のメッセージ）', 5000); return; }
                 const old = document.getElementById('erosion-modal'); if (old) old.remove();
                 const NS = 'http://www.w3.org/2000/svg';
+                const FONT = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif";
                 const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k])); if (text != null) e.textContent = text; return e; };
+                const logTitle = String(typeof sourceFileName === 'string' && sourceFileName ? sourceFileName : 'log').replace(/\.[A-Za-z0-9]+$/, '');
                 const N = Math.max(2, data.total);
                 const all = data.series.flatMap(s => s.events.flatMap(e => [e.before, e.after]));
                 const yMin = Math.max(0, Math.floor((Math.min(...all) - 10) / 10) * 10);
                 const yMax = Math.max(120, Math.ceil((Math.max(...all) + 10) / 10) * 10);
-                const W = 920, H = 440, ml = 46, mr = 16, mt = 40, mb = 28;
+                const W = 1040, H = 500, ml = 50, mr = 176, mt = 66, mb = 34;
                 const X = (i) => ml + (i / (N - 1)) * (W - ml - mr);
                 const Y = (v) => H - mb - ((v - yMin) / (yMax - yMin)) * (H - mt - mb);
 
-                const svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '侵蝕率の推移' });
-                const axis = mk('g', { 'class': 'er-axis' });
+                // 画像で保存しても同じ見た目になるよう、色や文字の大きさは、CSSでなく属性で直接指定する
+                const svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '侵蝕率の推移', 'font-family': FONT });
+                svg.appendChild(mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+                svg.appendChild(mk('text', { x: ml, y: 22, 'font-size': 15, 'font-weight': 800, fill: '#0f172a' }, '侵蝕率の推移'));
+                svg.appendChild(mk('text', { x: ml + 98, y: 22, 'font-size': 11, fill: '#94a3b8' }, logTitle.length > 44 ? logTitle.slice(0, 43) + '…' : logTitle));
+
+                // 100%より上は、うっすら赤く塗る
+                if (yMax > 100) svg.appendChild(mk('rect', { x: ml, y: Y(yMax), width: W - ml - mr, height: Y(100) - Y(yMax), fill: '#fee2e2', opacity: 0.55 }));
+                // シーンの範囲: 1つおきに、うっすら帯を敷く(どのシーンの間かを読みやすくする)
+                data.scenes.forEach((s, k) => {
+                    if (k % 2) return;
+                    const x1 = X(s.x), x2 = X(k + 1 < data.scenes.length ? data.scenes[k + 1].x : N - 1);
+                    svg.appendChild(mk('rect', { x: x1, y: mt - 4, width: Math.max(0, x2 - x1), height: H - mb - mt + 4, fill: '#f1f5f9', opacity: 0.9 }));
+                });
+                // 目盛り
                 const step = (yMax - yMin) > 160 ? 40 : 20;
                 for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step) {
-                    axis.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), 'class': 'er-grid' }));
-                    axis.appendChild(mk('text', { x: ml - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v + '%'));
+                    svg.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), stroke: '#e2e8f0', 'stroke-width': 1 }));
+                    svg.appendChild(mk('text', { x: ml - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#64748b' }, v + '%'));
                 }
-                [130, 160, 190].forEach((v) => { if (v > yMin && v < yMax) axis.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), 'class': 'er-grid', 'stroke-dasharray': '2 4' })); });
+                [130, 160, 190].forEach((v) => { if (v > yMin && v < yMax) svg.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), stroke: '#cbd5e1', 'stroke-width': 1, 'stroke-dasharray': '2 4' })); });
                 if (100 > yMin && 100 < yMax) {
-                    axis.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(100), y2: Y(100), 'class': 'er-line100' }));
-                    axis.appendChild(mk('text', { x: W - mr, y: Y(100) - 4, 'text-anchor': 'end', fill: '#ef4444', style: 'fill:#ef4444' }, '100%'));
+                    svg.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(100), y2: Y(100), stroke: '#ef4444', 'stroke-width': 1.4 }));
+                    svg.appendChild(mk('text', { x: ml + 6, y: Y(100) - 5, 'font-size': 11, 'font-weight': 700, fill: '#ef4444' }, '100%'));
                 }
-                svg.appendChild(axis);
-                // シーン見出し: 縦の点線と番号(近い見出しがかさならないよう、2段に交互に置く)
-                data.scenes.forEach((s, k) => {
-                    const x = X(s.x);
-                    svg.appendChild(mk('line', { x1: x, x2: x, y1: mt - 8, y2: H - mb, 'class': 'er-lineX' }));
-                    const t = mk('text', { x: x + 2, y: mt - 12 - (k % 2) * 12, 'class': 'er-scene' }, s.num);
+                svg.appendChild(mk('text', { x: ml, y: H - 10, 'font-size': 10, fill: '#94a3b8' }, '発言 1'));
+                svg.appendChild(mk('text', { x: W - mr, y: H - 10, 'text-anchor': 'end', 'font-size': 10, fill: '#94a3b8' }, '発言 ' + data.total));
+                // シーン見出し: 縦の点線と番号。近い番号がかさならないよう、空いている段(3段)に振り分ける
+                const rowY = [mt - 10, mt - 22, mt - 34], rowEnd = [-1e9, -1e9, -1e9];
+                data.scenes.forEach((s) => {
+                    const x = X(s.x), w = s.num.length * 6.4 + 8;
+                    let r = rowEnd.findIndex(e => e + 3 <= x);
+                    if (r < 0) r = rowEnd.indexOf(Math.min(...rowEnd));
+                    rowEnd[r] = x + w;
+                    svg.appendChild(mk('line', { x1: x, x2: x, y1: rowY[r] + 3, y2: H - mb, stroke: '#f59e0b', 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0.6 }));
+                    const t = mk('text', { x: x + 2, y: rowY[r], 'font-size': 10, 'font-weight': 700, fill: '#b45309', 'class': 'er-click' }, s.num);
                     t.appendChild(mk('title', {}, s.label));
                     t.addEventListener('click', () => { close(); jumpToMessageId(s.id); });
                     svg.appendChild(t);
                 });
+
+                // 線の右端に、名前と最終値を直接書く(上下で近いときは、ずらして重ならないようにする)
+                const ends = data.series.map((s, i) => ({ i: i, y: Y(s.events[s.events.length - 1].after) })).sort((a, b) => a.y - b.y);
+                ends.forEach((e, k) => { e.ly = e.y; if (k && e.ly < ends[k - 1].ly + 14) e.ly = ends[k - 1].ly + 14; });
+                const over = ends.length ? ends[ends.length - 1].ly - (H - mb) : 0;
+                if (over > 0) ends.forEach(e => { e.ly -= over; });
+                const labelY = {}; ends.forEach(e => { labelY[e.i] = e.ly; });
+
                 const groups = [];
-                data.series.forEach((s) => {
+                data.series.forEach((s, i) => {
                     const g = mk('g', {});
-                    let d = '', cur = null;
+                    let dpath = '', cur = null;
                     s.events.forEach((e, k) => {
-                        if (k === 0) d += 'M' + X(e.x) + ',' + Y(e.before);
-                        else { d += ' H' + X(e.x); if (e.before !== cur) d += ' V' + Y(e.before); }
-                        d += ' V' + Y(e.after);
+                        if (k === 0) dpath += 'M' + X(e.x) + ',' + Y(e.before);
+                        else { dpath += ' H' + X(e.x); if (e.before !== cur) dpath += ' V' + Y(e.before); }
+                        dpath += ' V' + Y(e.after);
                         cur = e.after;
                     });
-                    d += ' H' + X(N - 1);
-                    g.appendChild(mk('path', { d: d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+                    dpath += ' H' + X(N - 1);
+                    g.appendChild(mk('path', { d: dpath, fill: 'none', stroke: s.color, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
                     s.events.forEach((e) => {
-                        const c = mk('circle', { cx: X(e.x), cy: Y(e.after), r: 3.2, fill: s.color, stroke: '#fff', 'stroke-width': 1 });
+                        const c = mk('circle', { cx: X(e.x), cy: Y(e.after), r: 2.8, fill: s.color, stroke: '#ffffff', 'stroke-width': 1 });
                         c.appendChild(mk('title', {}, s.name + '  ' + e.before + '% → ' + e.after + '%'));
                         c.addEventListener('click', () => { close(); jumpToMessageId(e.id); });
                         g.appendChild(c);
                     });
+                    const last = s.events[s.events.length - 1].after, ly = labelY[i];
+                    if (Math.abs(ly - Y(last)) > 2) g.appendChild(mk('line', { x1: X(N - 1), y1: Y(last), x2: W - mr + 6, y2: ly, stroke: s.color, 'stroke-width': 1, opacity: 0.6 }));
+                    g.appendChild(mk('text', { x: W - mr + 10, y: ly + 4, 'font-size': 11, 'font-weight': 700, fill: s.color }, (s.name.length > 10 ? s.name.slice(0, 9) + '…' : s.name) + ' ' + last + '%'));
+                    g.addEventListener('mouseenter', () => setHover(i));
+                    g.addEventListener('mouseleave', clearHover);
                     svg.appendChild(g); groups.push(g);
                 });
+                function setHover(i) { groups.forEach((g, j) => g.setAttribute('opacity', j === i ? 1 : 0.16)); }
+                function clearHover() { groups.forEach(g => g.removeAttribute('opacity')); }
 
                 const modal = document.createElement('div'); modal.id = 'erosion-modal'; modal.className = 'er-modal'; modal.setAttribute('data-personal', '1');
                 const panel = document.createElement('div'); panel.className = 'er-panel';
                 const head = document.createElement('div'); head.className = 'er-head';
-                const title = document.createElement('span'); title.textContent = '📈 侵蝕率の推移（自分用）';
+                const title = document.createElement('span'); title.className = 'er-title'; title.textContent = '📈 侵蝕率の推移';
+                const pngBtn = document.createElement('button'); pngBtn.type = 'button'; pngBtn.className = 'er-btn'; pngBtn.textContent = 'PNGで保存'; pngBtn.title = '見ているグラフを、画像(2倍の解像度)で保存します';
+                const svgBtn = document.createElement('button'); svgBtn.type = 'button'; svgBtn.className = 'er-btn'; svgBtn.textContent = 'SVGで保存';
                 const closeBtn = document.createElement('button'); closeBtn.type = 'button'; closeBtn.className = 'er-close'; closeBtn.textContent = '✕'; closeBtn.title = '閉じる';
-                head.appendChild(title); head.appendChild(closeBtn);
+                head.appendChild(title); head.appendChild(pngBtn); head.appendChild(svgBtn); head.appendChild(closeBtn);
                 const legend = document.createElement('div'); legend.className = 'er-legend';
                 data.series.forEach((s, i) => {
                     const last = s.events[s.events.length - 1].after;
                     const max = Math.max(...s.events.flatMap(e => [e.before, e.after]));
-                    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'er-chip'; chip.title = '押すと、この人の線を隠す・出す';
+                    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'er-chip'; chip.title = '押すと、この人の線を隠す・出す（保存する画像にも反映されます）';
                     const dot = document.createElement('i'); dot.style.background = s.color;
                     const nm = document.createElement('span'); nm.textContent = s.name;
                     const sm = document.createElement('small'); sm.textContent = '最終' + last + '%・最大' + max + '%・' + s.events.length + '回';
                     chip.appendChild(dot); chip.appendChild(nm); chip.appendChild(sm);
                     chip.onclick = () => { const off = chip.classList.toggle('off'); groups[i].style.display = off ? 'none' : ''; };
+                    chip.addEventListener('mouseenter', () => setHover(i)); chip.addEventListener('mouseleave', clearHover);
                     legend.appendChild(chip);
                 });
                 const chart = document.createElement('div'); chart.className = 'er-chart'; chart.appendChild(svg);
                 const note = document.createElement('div'); note.className = 'er-note';
-                note.textContent = '横軸はログの発言の順番、縦の点線はシーン見出し（番号を押すとその発言へ）です。点を押すと、その変化の発言へジャンプします。値は次の変化まで続く階段状の線で、縦の飛びは、GMの書き換えなど、前の変化の後の値と次の変化の前の値がちがう所です。';
+                note.textContent = '横軸はログの発言の順番、縦の点線と、うっすらした帯はシーンです（番号を押すとその発言へ）。点を押すと、その変化の発言へジャンプします。値は次の変化まで続く階段状の線で、縦の飛びは、GMの書き換えなど、前の変化の後の値と次の変化の前の値がちがう所です。';
                 panel.appendChild(head); panel.appendChild(legend); panel.appendChild(chart); panel.appendChild(note);
                 modal.appendChild(panel); document.body.appendChild(modal);
+
+                // 画像で保存: いま見えているグラフ(隠した線は隠したまま)を、白い背景で書き出す
+                const baseName = (logTitle + '_侵蝕率').replace(/[\\/:*?"<>|]/g, '_');
+                const saveBlob = (blob, filename) => {
+                    const url = URL.createObjectURL(blob), a = document.createElement('a');
+                    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 2000);
+                };
+                const svgText = () => { clearHover(); const c = svg.cloneNode(true); c.setAttribute('xmlns', NS); c.setAttribute('width', W); c.setAttribute('height', H); return new XMLSerializer().serializeToString(c); };
+                svgBtn.onclick = () => { saveBlob(new Blob([svgText()], { type: 'image/svg+xml;charset=utf-8' }), baseName + '.svg'); showAppToast('🖼 SVGで保存しました', 2500); };
+                pngBtn.onclick = () => {
+                    const img = new Image(), scale = 2;
+                    img.onload = () => {
+                        const cv = document.createElement('canvas'); cv.width = W * scale; cv.height = H * scale;
+                        const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+                        cv.toBlob((b) => { if (b) { saveBlob(b, baseName + '.png'); showAppToast('🖼 PNGで保存しました', 2500); } else showAppToast('PNGの保存に失敗しました（SVGで保存を試してください）', 4000); }, 'image/png');
+                    };
+                    img.onerror = () => showAppToast('PNGの保存に失敗しました（SVGで保存を試してください）', 4000);
+                    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText());
+                };
+
                 const onKey = (e) => { if (e.key === 'Escape') close(); };
                 function close() { document.removeEventListener('keydown', onKey); modal.remove(); }
                 closeBtn.onclick = close;
@@ -5064,7 +5121,7 @@
                     let on = false;
                     try { on = localStorage.getItem(PERSONAL_MODE_KEY) !== '1'; on ? localStorage.setItem(PERSONAL_MODE_KEY, '1') : localStorage.removeItem(PERSONAL_MODE_KEY); } catch (e) { on = !document.body.classList.contains('personal-mode'); }
                     applyPersonalMode(on);
-                    showAppToast(on ? '🔓 自分用の機能をオンにしました（区切り線モードのバーに出ます）' : '🔒 自分用の機能をオフにしました', 3500);
+                    showAppToast(on ? '🔓 隠し機能をオンにしました（ヘッダーと、区切り線モードのバーに出ます）' : '🔒 隠し機能をオフにしました', 3500);
                 });
             }
 
