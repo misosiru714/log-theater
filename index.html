@@ -346,6 +346,24 @@
             color: #9f1239;
         }
         /* 日付の線とシーンの線の両方があるときだけ出る絞り込み */
+        /* 表記ゆれのキャラ名の候補カード（キャラ設定の「表示切替」の上） */
+        #name-variants-card { display: none; margin-bottom: 20px; }
+        .nv-card { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 12px 14px; }
+        .nv-head { font-weight: 800; font-size: 13px; color: #92400e; }
+        .nv-note { font-size: 11px; color: #a16207; margin: 2px 0 8px; line-height: 1.5; }
+        .nv-item { background: #fff; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+        .nv-names { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+        .nv-names label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer; min-width: 0; overflow-wrap: anywhere; color: #1e293b; }
+        .nv-names small { font-weight: 600; font-size: 10px; color: #a16207; }
+        .nv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .nv-btn { font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 8px; border: 1px solid #fcd34d; background: #fff; color: #92400e; cursor: pointer; }
+        .nv-btn.primary { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+        body.dark-mode .nv-card { background: #3a2a10; border-color: #6b4a14; }
+        body.dark-mode .nv-head, body.dark-mode .nv-note, body.dark-mode .nv-names small { color: #fcd34d; }
+        body.dark-mode .nv-item { background: var(--dm-panel); border-color: var(--dm-border); }
+        body.dark-mode .nv-names label { color: var(--dm-text); }
+        body.dark-mode .nv-btn { background: var(--dm-panel); border-color: var(--dm-border); color: #fcd34d; }
+        body.dark-mode .nv-btn.primary { background: #b45309; border-color: #b45309; color: #fff; }
         .scene-list-filter { display: none; gap: 6px; padding: 8px 10px 2px; }
         .scene-list-filter button {
             border: 1px solid #fecdd3; background: #fff; color: #9f1239; border-radius: 999px;
@@ -687,6 +705,36 @@
         }
         body.divider-mode-active #dv-auto-bar { display: flex; }
         #dv-auto-bar .dv-auto-title { font-weight: 700; }
+        /* 自分用の機能の段: 自分用モード(body.personal-mode)のときだけ出る。保存HTML・閲覧専用HTMLには書き出さない */
+        /* 自分用のボタン(ヘッダー)。自分用モードのときだけ出る。書き出しには残さない */
+        #personal-erosion-btn { display: none; }
+        body.personal-mode #personal-erosion-btn { display: inline-flex; }
+        /* 侵蝕率グラフ(自分用)のポップアップ */
+        .er-modal { position: fixed; inset: 0; z-index: 170; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .er-panel { background: #fff; color: #1e293b; border-radius: 16px; width: min(980px, 100%); max-height: 92vh; overflow: auto; padding: 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+        .er-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+        .er-close { border: none; background: #f1f5f9; border-radius: 8px; width: 30px; height: 30px; font-size: 16px; cursor: pointer; color: #475569; }
+        .er-legend { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 8px; }
+        .er-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; background: #fff; cursor: pointer; color: #1e293b; }
+        .er-chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .er-chip small { font-weight: 600; color: #64748b; font-size: 10px; }
+        .er-chip.off { opacity: 0.35; }
+        .er-chart svg { width: 100%; height: auto; display: block; }
+        .er-chart .er-axis text { fill: #64748b; font-size: 11px; }
+        .er-chart .er-grid { stroke: #e2e8f0; stroke-width: 1; }
+        .er-chart .er-line100 { stroke: #ef4444; stroke-width: 1.2; }
+        .er-chart .er-lineX { stroke: #f59e0b; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+        .er-chart .er-scene { fill: #b45309; font-size: 10px; font-weight: 700; cursor: pointer; }
+        .er-chart circle { cursor: pointer; }
+        .er-note { font-size: 10px; color: #64748b; margin-top: 6px; line-height: 1.5; }
+        body.dark-mode .er-panel { background: var(--dm-panel); color: var(--dm-text); }
+        body.dark-mode .er-close { background: var(--dm-border); color: var(--dm-text); }
+        body.dark-mode .er-chip { background: var(--dm-panel); border-color: var(--dm-border); color: var(--dm-text); }
+        body.dark-mode .er-chart .er-grid { stroke: var(--dm-border); }
+        body.dark-mode .er-chart .er-scene { fill: #fbbf24; }
+        #dv-personal-row { display: none; flex-basis: 100%; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding-top: 6px; border-top: 1px dashed #fda4af; }
+        body.personal-mode #dv-personal-row { display: flex; }
+        body.dark-mode #dv-personal-row { border-top-color: var(--dm-border); }
         #dv-auto-bar .dv-auto-field { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
         #dv-auto-bar select { border: 1px solid #fda4af; border-radius: 8px; padding: 4px 8px; background: #fff; color: #1e293b; font-size: 12px; }
         @media (max-width: 640px) { #dv-auto-bar { padding: 8px 10px; } }
@@ -2136,8 +2184,9 @@
     //   3桁目: 不具合修正と、見た目の変化（機能は増えない、置き場所・レイアウト・デザインの調整。例: 1.12.4 → 1.12.5）
     //   4桁目: 開発メモ（非公開）。画面には出さず、下のHIDDEN_CHANGELOGにだけ記録する（公開リリースノートには載せない）。
     //   ※ 1.9.10までは従来の番号。過去の番号は変えない。
-    const APP_VERSION = '1.19.1';
+    const APP_VERSION = '1.20.0';
     const RELEASE_NOTES = [
+        { version: '1.20.0', description: '表記ゆれのキャラ名を、見つけて1つにまとめられるようになりました。<br>【見つけます】「六道 稲美」と「六道　稲美」のように、空白（半角・全角）、全角と半角の文字、大文字と小文字、中黒（・）だけがちがう発言者の名前を、同じキャラかもしれない候補として見つけます。ログを読み込むとお知らせが出て、キャラ設定の「表示切替」の上に候補のカードが出ます。<br>【まとめます】まとめる名前を選んで「この名前にまとめる」を押すと、ほかの表記の発言が、その名前にそろいます（名前の色もそろいます）。発言の多い表記が、初めから選ばれています。キャラのスタイル・立ち絵・差分・統合の設定は、まとめた名前に引き継がれます。「すべて、選んだ名前にまとめる」で複数の組をいっぺんにまとめられ、元に戻す（Undo）で、名前も設定もまとめて取り消せます。<br>【別のキャラのとき】「別のキャラとして扱う」を押すと、その候補は出なくなります。<br>【ご注意】比べるのは、空白・全角半角・大文字小文字・中黒だけです。「黒峰 仁」と「黒峰　凛」のように文字がちがう名前や、「（回想）」などの付記がついた名前は、別のキャラとして扱います。' },
         { version: '1.19.1', description: 'シーン一覧で、長いシーン名が枠からはみ出してしまう不具合を直しました。長い名前は、枠の中で折り返して全文が読めるようになりました（スペースのない長い英数字も折り返します）。' },
         { version: '1.19.0', description: '日付の区切り線の自動挿入を仕上げて、いろいろな時刻の書式に対応しました。<br>【日付が変わる時刻を選べる】区切り線モードの上のバーで、日付が変わる時刻を0:00〜8:00から選べるようになりました（初期は4:00）。選んだ時刻は次回も覚えています。<br>【シーン一覧の絞り込み】日付の線とシーンの線の両方があるときは、シーン一覧に「すべて／日付／シーン」の絞り込みが出ます。日付だけをたどって目次のように使えます（保存HTML・閲覧専用HTMLでも使えます）。<br>【時刻の書式に対応】これまで「2026/11/02 21:44:15」の形しか読めず、ほかの書式だと時刻が「undefined」などの壊れた表示になることがありました。「2026-11-02 21:44」「2026年11月2日 21時44分」「午後9:44」「9:44 PM」「2026-11-02T21:44:15+09:00」などを読めるようにして、取り込むときに標準の表記（26-11/2・21:44:15）にそろえます。秒のない書式は、秒なしのまま表示します。年のない時刻（11/2 21:44）は、表示は元のままですが、日付の線は入れられます（曜日と年は付きません）。<br>【読めない時刻のお知らせ】日付の線を自動で入れるとき、読み取れない時刻があれば、その件数と例を画面に出して知らせます。<br>【ご注意】すでに壊れた表示で保存したログの時刻は、元に戻せません。元のファイルから読み込み直してください。' },
         { version: '1.18.0', description: '日付が変わるところに、区切り線を自動で入れられるようになりました。<br>【自動で入れる】区切り線モードにすると、画面の上に「日付の区切り線」のバーが出ます。「自動で入れる」を押すと、日付が変わる最初の発言の直前に、日付のラベルがついた線がまとめて入ります。<br>【朝4時で区切る】深夜0時をまたぐセッションも1日として読めるように、日付は朝4時で切り替わる扱いです（たとえば、3時59分までは前の日のぶんです）。<br>【ラベルの書式】「2026/11/2（月）」「11月2日（月）」など、6つの書式から選べます。選んだ書式は次回も覚えています。「最初の日にも入れる」で、ログの最初の日の線を入れるかも選べます。<br>【すでに線があるとき】同じ位置に区切り線がすでにあれば、その線のラベルの先頭に日付を足します（シーン名などは残ります）。もう一度押しても重ならず、書式を変えて押し直すと、日付のラベルだけ新しい書式に置き換わります。元に戻す（Undo）もできます。<br>【ご注意】発言に時刻が入っていないログでは使えません。' },
@@ -2195,6 +2244,9 @@
     // 公開バージョンが上がったら(例: 1.12.6)、4桁目は1から数え直して 1.12.6.1 から始める。
     // ============================================================
     const HIDDEN_CHANGELOG = [
+        { version: '1.20.0.2', note: '【自分用・非公開】侵蝕率のグラフ(公開ノート・機能一覧・ヘルプには載せない。公開版はv1.20.0)。【出し方】自分用モード(ランディングのバージョン表示を3秒以内に7回押す)がONのとき、ヘッダーの「シーン一覧」の隣に「📈 侵蝕率」(#personal-erosion-btn)、区切り線モードのバーの自分用の段に「📈 侵蝕率グラフ」(#dv-erosion-btn。ヘッダーのボタンが出ないスマホ幅でも使えるように)。【データ】collectErosion: 全発言を順に見て、EROSION_RE(「[ 名前 ] 侵蝕率 : 51 → 54」。『侵蝕』『浸蝕』・『率』あり/なし・コロンは半角/全角・矢印は→＞>を許す)に合う発言を集める。『蝕』を含まない発言は先に除く(3000発言でも軽い)。発言者はsystemに限らない。名前はnameVariantKey(表記ゆれの判定と同じ。空白・全角半角・大文字小文字・中黒を無視)で同じ人にまとめる(連呪忌譚の「六道 稲美」と「六道　稲美」は1人になる)。系列ごとに events:[{x(発言の並び順の番号), id, before, after}]。グラフの色は、同じ名前(同じキー)の発言者の色を使い、白っぽい(輝度0.85超)・他と重なる・色が取れないときはパレット(ER_PALETTE)から。同じログでシーン見出し(parseSceneHeader)も集めて、縦の点線にする。parseSceneHeaderには、『シーン』を含まない発言を最初に除く早期終了を足した(全発言を調べるため)。【描画】openErosionGraph: SVGを createElementNS で作り、#erosion-modal(data-personal属性。z-index 170)に出す。横軸=発言の順番、縦軸=侵蝕率(最小は max(0, 最小値-10を10刻みで切り下げ)、最大は max(120, 最大値+10を10刻みで切り上げ))。線は階段状(次の変化まで値が続く)で、最初の変化の『前』の値から始まり、最後はログの終わりまで伸ばす。途中の書き換え(前の変化の後と次の変化の前がちがう)は縦の飛び。100%は赤い実線、130/160/190%はうっすら点線。シーン番号は2段に交互に置いてかさなりを減らす。点(r=3.2)に<title>で『名前 50% → 54%』、点を押す/シーン番号を押すと、モーダルを閉じてその発言へジャンプ(.bubble[data-id]へscrollIntoView + highlight-jump を2.5秒)。凡例(最終・最大・回数)を押すと、その人の線を隠す/出す。Escと背景クリックと✕で閉じる。ダークモード対応。【実ログで検証】背教者の献身(3093発言): 侵蝕のsystem発言74件が全件、形が合った(合わないものは0件)。佩芽 怜 36→139(最大159, 17回)、黒峰 仁 51→81(最大141, 23回)、イリンカ・ドラキュレシュティ 50→163(最大163, 20回。途中 i=1000 で65→56の飛び)、丁嵐 遥 37→83(最大112, 14回)。Pythonで別に集計した値と、凡例の値・点の数(74)・シーン印の数(20)が全て一致。連呪忌譚(1773発言)では57件、4人(六道 稲美・豊朽 深景・哀川 美琴・深山 灯)。【配布物に残さない】ヘッダーのボタン・自分用の段・モーダルはdata-personal属性なので、書き出し(保存HTML・閲覧専用)の複製で取り除かれる(書き出して、ボタンの要素が無いことと、開き直して発言・線が復元されることを確認)。【既知の限界】(1)侵蝕率の値が出るのは、ココフォリアのステータス変更のシステムメッセージ(「[ 名前 ] 侵蝕率 : A → B」)だけ。発言の中の「侵蝕率+5」や、キャラ駒のパラメータの数値は拾わない。(2)ステータスの名前が『侵蝕率』『侵蝕』以外(他のシステムのHPなど)は対象外。必要なら EROSION_RE を一般化して、HP・MPなどのグラフにできる。(3)横軸は時刻ではなく発言の順番(このログには時刻が入っていないため)。' },
+        { version: '1.20.0.1', note: '公開v1.20.0(表記ゆれのキャラ名をまとめる)の内部記録。【判定】nameVariantKey = NFKC正規化→小文字→空白(\\sに加え、ゼロ幅\\u200b-\\u200d・\\ufeff)と中黒(・･·‧)を取り除いた文字列。この値が同じで表記が2種類以上ある発言者名を、候補(findNameVariants)にする。ひらがな/カタカナは同一視しない。括弧の付記((回想)など)を無視する案は、実ログ(背教者の献身)で「(回想)杭居 重光」「(回想)汲上献」のように、わざと別の役として書き分けた名前があるため採用しなかった。実ログでの検証: 連呪忌譚=「六道 稲美」292発言/「六道　稲美」94発言(全角スペース。レイが手作業で統合グループにしていた)を1組検出。背教者の献身(31種・3093発言)は候補0組で、「黒峰 仁」「黒峰　凛」は別人のまま。【候補の並び】発言数の多い順、同数なら全角スペースのない表記を先に。先頭がまとめる名前の初期値。【画面】キャラ設定の「表示切替」の上(#name-variants-card、閲覧専用では除去/出さない)。候補ごとに名前のラジオ(発言数と、半角/全角スペース・全角英数などのちがいを添える)、「この名前にまとめる」「別のキャラとして扱う」。2組以上のときは「すべて、選んだ名前にまとめる」。「別のキャラとして扱う」は localStorage logtheater_nv_dismissed に正規化キーを保存(ログをまたいで、その組を出さない)。renderCharList の最後で描き直す。新しくログを読み込んだ直後(commitParsedLog の置き換えの経路)だけ notifyNameVariants でトースト(追記読み込み・保存からの復元では出さない)。【まとめる処理】applyNameMerges: (1)発言のcharをまとめ先に書き換え、色(d.color)もまとめ先の発言の色にそろえる。立ち絵(d.icon)は同じキャラなので残す。(2)charStyles/charIcons/charExprs: まとめ先に無ければ元の名前の設定を引き継ぎ、元の名前の分は削除。hiddenCharsからも元の名前を外す。(3)charGroups: 元の名前が代表ならメンバーをまとめ先のグループ(getGroupLeader(target))へ移し、メンバーなら所属グループから外す(空になったグループは削除)。(4)全行を描き直し(スクロール位置を保つ)、renderCharList/renderIconUploads/renderCharStyleList。複数組でもUndoは1回。【Undoの拡張】pushUndo(extra)で、charStyles・charGroups・charIcons・charExprs・hiddenChars を一緒に記録し、undo()で戻す(従来のUndoの記録は、発言・区切り線・場所の一覧だけだった)。charIcons/charExprsは画像のデータURLの文字列を共有する浅いコピーなので重くならない。通常のpushUndo()は従来どおり。【確認(本物のChromium)】13種の名前での検出(誤検出なし)、まとめる/すべてまとめる/Undo/別のキャラとして扱う、色の統一、実ログ(連呪忌譚の1773発言+統合・スタイル・立ち絵)で代表側/メンバー側のどちらに統合しても、グループ解消・設定引き継ぎ・Undoで完全復元(保存データで比較)。【テストでの注意】カードのセレクタは .nv-card の子が見出し・説明・候補…の順なので nth-child がずれやすい。【既知の限界】文字そのものがちがう表記ゆれ(旧字体・読みちがい・「イリンカ」と「音巻イリンカ」)は見つけない(自動で決めると別人を巻き込むため)。必要なら既存の「統合」を手で使う。' },
+        { version: '1.19.1.2', note: '【自分用・非公開】シーン見出しの発言から区切り線を自動で入れる機能(公開ノート・機能一覧・ヘルプには載せない。公開版はv1.19.1のまま)。【仕様(レイの要望)】GMが「シーン3-2<br>残響<br>登場PC:丁嵐遥」のように1つの発言で書くシーン見出しの直前に、ラベル「シーン3-2『残響』」の区切り線を引く。【判定】parseSceneHeader: rawMsg(msgは改行が消えているので使わない)を <br>・改行で行に分け、各行のタグを外し・文字参照(&amp;など)を戻し・前後の空白(nbsp含む)を取る。1行目が SCENE_HEADER_RE(ちょうど「シーン」＋番号。番号は数字をハイフンでつないだもの、全角数字・‐‑–−ー－のハイフン・空白ゆれを許す)で、2行目(タイトル)が空でないときだけ見出しとする。3行目以降(登場PC：/登場PC:/マスターシーン/末尾の空行など)は見ない。発言者・タブでは絞らない(PC・NPCも見出しを書くため)。番号は半角数字と-にそろえる。ラベルは60字まで(DV_LABEL_MAX_LEN)なので、長いタイトルは「…」で丸める。【誤爆しない】実ログ(背教者の献身 第2話、3093発言)で「シーン」で始まる発言は45件、うち見出しは20件、残り25件は雑談(シーン終了×21、シーン攻撃ｸﾙｰ？ 等)で、1行目がちょうど「シーン＋番号」の条件で1件も拾わないことを確認。【反映】autoInsertSceneDividers: 該当する発言の直前(beforeId)に線を作る。同じ位置に既存の線があれば、新しく作らずラベルを後ろに足す(日付ラベルがあればその後ろ。シーン名・手書きのラベルは残る)。同じ番号(接頭辞『シーンN』)のラベルが既にあれば、今のタイトルに置き換える(押し直しても重ならず、タイトルを直した発言にも追従)。同じ番号のシーンが複数あっても(実ログに『シーン2-1』が2つ)、線は発言ごとに別。変更がなければUndoを積まない。日付線と共通の反映処理を commitDividerChanges に切り出した(hideDividerPanel→pushUndo→DOM反映→updateRowCounter→onDividersChanged)。【出し方(隠し)】自分用モード: ランディングのバージョン表示(#app-version-badge)を3秒以内に7回押すと切り替わる(トーストでお知らせ)。localStorage logtheater_personal に保存。ONのとき body.personal-mode が付き、区切り線モードのバー(#dv-auto-bar)の中の自分用の段(#dv-personal-row、data-personal属性)が出る。【配布物に残さない】downloadHTMLの複製で、[data-personal]の要素を取り除き、body の personal-mode クラスも落とす(保存HTML・閲覧専用の両方。書き出して確認済み)。【つまずき(実測)】取り除いたボタンを initPersonalMode が getEl で探して onclick を付けようとし、通常の保存HTMLでは getEl が null を返す(閲覧専用だけはダミーdivを返す)ため例外で起動が止まり、発言が1行も出なくなった。日付線の退行テストで発見。ボタンとバッジを document.getElementById で探し、無ければ何もしないに直した。【教訓】書き出しの検証は文字列の有無だけでなく、書き出したファイルを開き直して発言行・区切り線が復元されること(保存HTML・閲覧専用の両方)まで確認する。【確認】13ケース(全角・空白・文字参照・長いタイトル・誤爆しそうな文)、実ログ20件を、アプリと別の経路(Python)で作った期待値と全件一致、余計な線0本、押し直しで変更なし、Undoで元に戻る、シーン一覧(長いタイトルは折り返し)・ジャンプ、日付線・入れ直し・絞り込みの退行なし。' },
         { version: '1.19.1.1', note: '公開v1.19.1(シーン一覧で長いシーン名が枠をはみ出す不具合の修正)の内部記録。【症状】シーン一覧(#scene-list-panel、幅300px)で、長いシーン名のチップが枠を超えて横に伸びる(実測: 日本語の長い名前で462px、区切れない英数字で403px。一覧の横スクロール幅504に対し表示幅298)。【原因】.scene-item(flex)の子の .scene-chips(flex)に min-width:0 がなく、flexの子は中身の最小幅より縮まない(min-width:auto)ため、入れ物が長い名前の幅まで広がった。そのため .scene-chip の max-width:100% は広がった入れ物に対する100%になり、overflow:hidden・text-overflow:ellipsis・white-space:nowrap も効いていなかった(元から省略表示のつもりだったが、構造上、働いていなかった)。【修正】.scene-item と .scene-chips と .scene-chip に min-width:0、.scene-chips に flex:1 1 auto、.scene-chip を折り返し表示に変更(white-space:normal、overflow-wrap:anywhere、text-align:left、line-height:1.45、角丸は複数行でもきれいな14px)。省略記号にしなかったのは、スマホではtitle(ホバー表示)が使えず、省略すると名前が読めないため。60字(DV_LABEL_MAX_LEN)までの名前は、数行で全文が読める。【確認】PC幅(300px)とスマホ幅(390px)の両方で、日本語の長い名前・区切れない英数字・日付と長いシーン名の併記を、修正の前後で比較(チップの右端がパネルの内側に収まること、横スクロールが出ないこと)。' },
         { version: '1.19.0.1', note: '公開v1.19.0(日付線の仕上げ+時刻書式の対応)の内部記録。【1.日付が変わる時刻を選べる】DV_DATE_CUTOFF_HOUR(固定4)をやめ、バーの#dv-auto-cutoff(0:00〜8:00)で選ぶ。既定4、localStorage logtheater_dv_cutoff_hour に保存(try/catch)。dvParseTime(t, cutoff)に引数で渡す。保存HTMLは選択肢をDOMごと保存するので、initDividerAutoBarは書式select・時刻selectとも最初に空にして作り直す(二重に増える不具合の再発防止)。【1.シーン一覧の絞り込み】#scene-list-filter(すべて/日付/シーン)。日付の線と日付以外の線の両方があるときだけ表示(片方だけなら非表示で all に戻す)。日付ラベルの判定は DV_DATE_LABEL_RE(6書式を1つの正規表現で見分ける。年あり・年なし・曜日あり・なし、/ - 年月日)。ラベルなしの線は『シーン』側に入れる。1本の線に日付とシーン名が両方あるときは、絞り込みごとに該当チップだけ出し、ジャンプで光らせるラベルの番号(元の並びのli)を保つ。番号(num)は絞り込み後の連番。保存HTML・閲覧専用でも同じコードで動く。【2.時刻の書式】新規 parseLooseDateTime(raw) が唯一の読み取り口。標準(26-11/2・21:44:15。2桁/4桁年、秒は省略可)、Y/M/D(区切りは / . - 年月日)、日本語(21時44分15秒)、午前/午後・AM/PM(12時の扱いは 12AM=0時・12PM=12時)、ISO(T区切り・Z/±hh:mm は日本時間に直す)、全角数字・：・／、曜日((月)・月曜日)の読み飛ばし、年のない M/D を読む。A/B/YYYY は、AM/PMがあれば月/日/年、なければ日/月/年(どちらかが12超ならそれで決める)。範囲外(月13・25時など)は null。ccfoliaTimeTextToStamp はこれで読み、年が分かれば標準表記(秒がなければ秒なし)にそろえ、読めなければ元の文字列を返す。旧実装は『YYYY/MM/DD HH:MM:SS』決め打ちで、2026/11/2 21:44→『21:44:undefined』、2026-11-02 21:44:15→『aN-undefined/undefined・…』のように壊れた文字列を作っていた(実測)。Critical Stageの取り込みも同じ関数に統一(旧は専用の正規表現)。formatCocofoliaTimestamp は ss が null なら秒を付けない。dvParseTime は parseLooseDateTime を使うので、保存済みの元の文字列(年なし・旧形式)も読める。年なしは年2000の仮置きで日付キーを作り(y=null)、ラベルは年・曜日なしの形に落とす。【読めない時刻の通知】autoInsertDateDividersが、時刻の文字列はあるのに読めなかった発言を数え、件数と例(24字まで)をトーストで知らせる(textContentで出すので、ログ由来の文字列でも安全)。【既知の限界】(1)すでに壊れた文字列で保存されたログは復元できない。(2)年のない時刻は、表示を標準表記にそろえられない(年が決まらないため)。(3)日/月/年と月/日/年の判別はヒューリスティック(AM/PMなしで両方12以下なら日/月/年)。(4)時刻のみ(21:44)で日付がない書式は読めない。' },
         { version: '1.18.0.1', note: '公開v1.18.0(日付の区切り線の自動挿入)の内部記録。【仕様(レイと決定)】日が変わる基準は朝4時(ソシャゲに倣う・固定)/ラベルの書式は選べる/区切り線モードに入ると、ヘッダーの下に#dv-auto-barが出て、そこの「自動で入れる」で実行。【部品】#dv-auto-bar(body.divider-mode-activeのときだけdisplay:flex。印刷・閲覧専用では非表示/除去、ダークモード対応)内に、書式select(#dv-auto-fmt)・「最初の日にも入れる」(#dv-auto-first、初期ON)・実行ボタン(#dv-auto-btn)。書式は DV_DATE_FORMATS(ymd-w/md-w/jp-ymd-w/jp-md-w/jp-md/iso の6つ)で、選択は localStorage の logtheater_dv_date_fmt に保存(読み書きはtry/catch)。アイコンは内蔵Lucideに無いため絵文字の📅を使用。【判定】dvParseTime: 発言のtime(「YY-M/D・HH:MM:SS」。2桁年は2000年代、4桁年も可)を読み、時刻から4時間を引いたUTC日付を『その日』とする(3:59は前日・4:00から翌日、年またぎ・曜日もDateが計算)。月1-12/日1-31/時0-23の範囲外や、読めない書式(元の文字列のまま保持される旧形式など)は『時刻なし』として飛ばす。logDataの並び順どおりに、直前の(時刻のある)発言と日付キーが違うところを日付の変わり目とする(追記読み込みで並びが前後しても、並び順で比べるだけ)。最初の日はチェックがONのときだけ入れる。【反映】autoInsertDateDividers: 今のsceneDividersを写した配列nextに書き換え、変更があるときだけ hideDividerPanel→pushUndo→sceneDividers=next(Undoは1回で戻る)。新しい線は createDividerEl を該当の行(row-ID)の前へinsertBefore、既存の線は refreshDividerLabel でラベルだけ更新(全行の描き直しはしない)。同じ位置(beforeId)に線があるときは新しく作らず、ラベル先頭に日付を足す(シーン名は残る)。その線に別書式の日付ラベル(6書式のどれかと一致)があれば、今の書式に置き換える=押し直しても重複しない。ラベルが上限(DV_MAX_LABELS=6)なら飛ばして件数を知らせる。変更なしならUndoを積まない。【閲覧専用】stripForViewerの除去リストに#dv-auto-barを追加(区切り線モード自体が閲覧専用に無いが、念のため)。【注意】保存HTMLは書式selectの選択肢もDOMごと保存するので、initDividerAutoBarは最初に選択肢を空にしてから作り直す(開き直すたびに二重に増えるのを実測で見つけて修正)。【既知の限界】時刻の書式が標準以外(元の文字列のまま取り込まれたもの)のログでは、その発言を使えない。日付の基準時刻(4時)は固定で、画面からは変えられない。' },
@@ -2304,6 +2356,7 @@
         { category: '✏️ 編集機能', title: 'シーン区切り線', description: '区切り線モードで発言の間をクリックすると区切り線を入れられます。ラベルは1本の線に複数つけられ、線の種類（線・破線・点線・波線・二重線・ジグザグ線）・太さ・色もパネルで変更できます。保存HTML・PDF・テキスト/Markdown出力にも反映されます。区切り線モード中に上へ出る「自動で入れる」を押すと、日付が変わるところに、日付ラベルつきの線をまとめて入れられます。日付が変わる時刻（初期は朝4時）とラベルの書式（2026/11/2（月）・11月2日（月）など）は選べます。' },
         { category: '✏️ 編集機能', title: 'ルビ振り', description: '文字編集モードで「｜文字《ルビ》」と入力するか、文字を選択してボタンを押すとルビを振れます。' },
         { category: '✏️ 編集機能', title: '情報カードモード', description: 'マーカーモードのスタイル編集で、発言ごとに「情報カードモード」をONにして、情報カード・付箋メモ・端末ログ・ナレーション帯の4つの見た目から選べます。ココフォリアの情報タブの描写や手がかりを、会話と区別して読みやすくできます。保存HTML・閲覧専用HTML・PDFにも反映されます。あわせて、その発言だけ表示する名前を差し替えられるので、「手がかり」「書斎の情報」のような項目名にできます（検索・PDF・テキスト/Markdown/xlsxにも反映）。' },
+        { category: '✏️ 編集機能', title: '表記ゆれのキャラ名をまとめる', description: '空白・全角半角・大文字小文字・中黒だけがちがう発言者名を、同じキャラかもしれない候補として見つけ、キャラ設定の「表示切替」の上に出します。選んだ名前にそろえると、発言の名前と色がそろい、スタイル・立ち絵・統合の設定も引き継がれます。元に戻すで、まとめて取り消せます。' },
         { category: '✏️ 編集機能', title: 'キャラクタースタイル', description: 'キャラクターごとにフォント、背景色、太字を設定し、スタイルのグループ共有や統合も可能です。' },
         { category: '🔍 検索・目印', title: '検索', description: 'キーワード検索で該当発言へジャンプでき、PC・モバイル両方の画面で使えます。' },
         { category: '🔍 検索・目印', title: 'シーン一覧ジャンプ', description: '区切り線につけたラベルを一覧にして、押すとその区切り線へジャンプできます。保存したHTMLでも使えるので、長いログの目次として便利です。日付の線とシーンの線の両方があるときは、「すべて／日付／シーン」で絞り込めます。' },
@@ -2627,6 +2680,7 @@
                     <button id="carry-open-btn" type="button" class="btn-secondary px-3 shrink-0 text-xs"><i data-lucide="upload-cloud" size="14"></i> 設定を引き継ぐ</button>
                 </div>
                 <div id="char-list-view" class="overflow-y-auto p-6 flex-1 bg-slate-50">
+                    <div id="name-variants-card"></div>
                     <div class="flex gap-3 mb-6">
                         <button id="btn-all-select" class="text-xs bg-slate-800 text-white px-4 py-2 rounded-lg font-bold hover:bg-slate-700">すべて表示</button>
                         <button id="btn-all-deselect" class="text-xs bg-white text-slate-600 border border-slate-200 px-4 py-2 rounded-lg font-bold hover:bg-slate-50">すべて非表示</button>
@@ -2913,6 +2967,7 @@
                     <div id="search-results" class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 shadow-2xl rounded-xl hidden z-[60] max-h-96 overflow-y-auto"></div>
                 </div>
                 <button id="scene-list-btn" class="btn-secondary scene-list-trigger" title="シーン一覧（区切り線のラベルへジャンプ）"><i data-lucide="list" size="14"></i> シーン一覧</button>
+                <button id="personal-erosion-btn" data-personal="1" class="btn-secondary" title="侵蝕率の推移のグラフ（自分用）">📈 侵蝕率</button>
             </div>
             <div id="header-right-pc" class="flex items-center gap-2">
                 <button id="pc-open-help-modal-btn" class="btn-secondary px-3" title="操作ボタンの説明"><i data-lucide="circle-help" size="14"></i></button>
@@ -2943,6 +2998,11 @@
             <label class="dv-auto-field" title="前に入れた日付の線が、いまの設定の日付の変わり目とずれているときに、日付のラベルを外してから入れます（シーン名などの日付以外のラベルは残ります）"><input type="checkbox" id="dv-auto-redo" checked> 前に入れた日付の線を入れ直す</label>
             <button id="dv-auto-btn" type="button" class="btn-secondary px-3">自動で入れる</button>
             <label class="dv-auto-field">日付が変わる時刻 <select id="dv-auto-cutoff" title="この時刻より前の発言は、前の日として数えます"></select></label>
+            <div id="dv-personal-row" data-personal="1">
+                <span class="dv-auto-title">🎬 シーン見出し</span>
+                <button id="dv-scene-auto-btn" type="button" class="btn-secondary px-3" title="1行目が「シーン3-2」、2行目がタイトルの発言の上に、「シーン3-2『タイトル』」の線を入れます">見出しの発言から入れる</button>
+                <button id="dv-erosion-btn" type="button" class="btn-secondary px-3" title="侵蝕率の推移のグラフ">📈 侵蝕率グラフ</button>
+            </div>
         </div>
 
         <div id="filter-container" class="filter-section"></div>
@@ -3355,11 +3415,13 @@
                 toggle.querySelector('div').style.transform = showTimestamps ? 'translateX(0)' : 'translateX(-20px)';
             }
 
-            function pushUndo() {
+            // extra: キャラの設定(スタイル・統合・立ち絵・差分・表示切替)も一緒に戻したい操作(名前をそろえる)だけが渡す
+            function pushUndo(extra) {
                 undoStack.push({
                     logData: snapshotLogData(),
                     sceneDividers: JSON.parse(JSON.stringify(sceneDividers)),
-                    allLocations: [...allLocations]
+                    allLocations: [...allLocations],
+                    extra: extra || null
                 });
                 if (undoStack.length > UNDO_MAX) undoStack.shift();
                 updateUndoBtn();
@@ -3370,6 +3432,11 @@
                 const snapshot = undoStack.pop();
                 logData = snapshot.logData;
                 sceneDividers = snapshot.sceneDividers || [];
+                if (snapshot.extra) {
+                    const e = snapshot.extra;
+                    charStyles = e.charStyles; charGroups = e.charGroups; charIcons = e.charIcons; charExprs = e.charExprs;
+                    hiddenChars = e.hiddenChars;
+                }
                 hideDividerPanel();
                 allLocations = snapshot.allLocations;
                 characters.clear();
@@ -3896,6 +3963,7 @@
                 getEl('divider-mode-btn').onclick = toggleDividerMode;
                 initDividerAutoBar();
                 initSceneListFilter();
+                initPersonalMode();
                 initDividerPanel();
                 initSceneList();
                 // ログの概要（キャラ紹介など）
@@ -4741,6 +4809,17 @@
                     showAppToast((skipped ? '📅 ラベルが上限（' + DV_MAX_LABELS + '個）の線があり、入れられませんでした' : '📅 すでに日付の区切り線が入っています（変更なし）') + warn, 4500);
                     return;
                 }
+                commitDividerChanges(next, added, updated, removedIds);
+                let msg = '📅 日付の区切り線を入れました（新しく' + added.length + '本';
+                if (updated.length) msg += '・既存の線のラベルを' + updated.length + '本';
+                if (removedIds.length) msg += '・ずれた日付の線を' + removedIds.length + '本消去';
+                msg += '）';
+                if (skipped) msg += ' ラベルが上限の' + skipped + '本は飛ばしました';
+                showAppToast(msg + warn, warn ? 6000 : 4500);
+            }
+
+            // 区切り線の変更をまとめて反映する(日付・シーン見出しの自動挿入で共通)。Undoは1回ぶん積む
+            function commitDividerChanges(next, added, updated, removedIds) {
                 hideDividerPanel();
                 pushUndo();
                 sceneDividers = next;
@@ -4751,7 +4830,7 @@
                     if (dv.beforeId !== null && !ref) return;
                     container.insertBefore(createDividerEl(dv), ref);
                 });
-                removedIds.forEach((id) => { const el = getDividerEl(id); if (el) el.remove(); });
+                (removedIds || []).forEach((id) => { const el = getDividerEl(id); if (el) el.remove(); });
                 updated.forEach((id) => {
                     const el = getDividerEl(id);
                     const dv = sceneDividers.find(x => x.id === id);
@@ -4759,12 +4838,234 @@
                 });
                 updateRowCounter();
                 onDividersChanged();
-                let msg = '📅 日付の区切り線を入れました（新しく' + added.length + '本';
+            }
+
+            // ---- 自分用: シーン見出しの発言から、区切り線を入れる ----
+            // 「シーン3-2<br>残響<br>登場PC:…」のように、1行目が「シーン＋番号」、2行目がタイトルの発言を見つけて、
+            // その発言の直前に「シーン3-2『残響』」のラベルの線を入れる。3行目以降(登場PCなど)は見ない。
+            // 「シーン終了」「シーン攻撃…」のような雑談を拾わないよう、1行目はちょうど「シーン＋番号」のときだけ。
+            // 自分用モード(ランディングのバージョン表示を3秒以内に7回押すと切り替わる)のときだけ、ボタンが出る。非公開の機能。
+            const SCENE_HEADER_RE = /^シーン\s*([0-9０-９]+(?:\s*[-‐‑–−ー－]\s*[0-9０-９]+)*)$/;
+            const PERSONAL_MODE_KEY = 'logtheater_personal';
+            function dvPlainLine(s) { // タグを外し、HTMLの文字参照を元に戻して、前後の空白を取る
+                const t = document.createElement('textarea');
+                t.innerHTML = String(s).replace(/<[^>]*>/g, '');
+                return t.value.replace(/\u00a0/g, ' ').trim();
+            }
+            function parseSceneHeader(rawMsg) {
+                if (String(rawMsg == null ? '' : rawMsg).indexOf('シーン') === -1) return null; // 大半の発言はここで終わる(全発言を調べるグラフでも軽くする)
+                const lines = String(rawMsg == null ? '' : rawMsg).split(/<br\s*\/?>|\r?\n/i).map(dvPlainLine);
+                const m = SCENE_HEADER_RE.exec(lines[0] || '');
+                if (!m || !lines[1]) return null;
+                // 全角の数字・いろいろなハイフンを、半角の数字と - にそろえる
+                const num = m[1].replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\s+/g, '').replace(/[‐‑–−ー－]/g, '-');
+                const prefix = 'シーン' + num + '『';
+                let title = lines[1];
+                const room = DV_LABEL_MAX_LEN - prefix.length - 1; // ラベルは60字まで。閉じの』の1字ぶんを引く
+                if (title.length > room) title = title.slice(0, Math.max(1, room - 1)) + '…';
+                return { num: num, prefix: prefix, label: prefix + title + '』' };
+            }
+
+            function autoInsertSceneDividers() {
+                const targets = [];
+                logData.forEach((d) => {
+                    const h = parseSceneHeader(d.rawMsg != null ? d.rawMsg : d.msg);
+                    if (h) targets.push({ beforeId: d.id, h: h });
+                });
+                if (!targets.length) { showAppToast('🎬 シーン見出しが見つかりませんでした（1行目が「シーン3-2」、2行目がタイトルの発言）', 5000); return; }
+
+                const next = JSON.parse(JSON.stringify(sceneDividers));
+                const added = [], updated = [];
+                let skipped = 0, newId = next.length ? Math.max(...next.map(d => d.id)) + 1 : 1;
+                targets.forEach((t) => {
+                    const dv = next.find(x => x.beforeId === t.beforeId);
+                    if (!dv) {
+                        const nd = { id: newId++, beforeId: t.beforeId, labels: [t.h.label] };
+                        next.push(nd); added.push(nd.id);
+                        return;
+                    }
+                    const labels = dvLabels(dv);
+                    const idx = labels.findIndex(l => l.startsWith(t.h.prefix)); // 同じ番号のシーンのラベルがあれば、今のタイトルに合わせる
+                    if (idx >= 0) {
+                        if (labels[idx] === t.h.label) return;
+                        labels[idx] = t.h.label;
+                    } else {
+                        if (labels.length >= DV_MAX_LABELS) { skipped++; return; }
+                        labels.push(t.h.label); // 日付のラベルがあれば、その後ろに足す
+                    }
+                    dv.labels = labels; delete dv.label;
+                    if (!updated.includes(dv.id)) updated.push(dv.id);
+                });
+                if (!added.length && !updated.length) {
+                    showAppToast(skipped ? '🎬 ラベルが上限（' + DV_MAX_LABELS + '個）の線があり、入れられませんでした' : '🎬 すでにシーン見出しの線が入っています（変更なし）', 4000);
+                    return;
+                }
+                commitDividerChanges(next, added, updated, []);
+                let msg = '🎬 シーン見出しの線を入れました（見出し' + targets.length + '件：新しく' + added.length + '本';
                 if (updated.length) msg += '・既存の線のラベルを' + updated.length + '本';
-                if (removedIds.length) msg += '・ずれた日付の線を' + removedIds.length + '本消去';
                 msg += '）';
                 if (skipped) msg += ' ラベルが上限の' + skipped + '本は飛ばしました';
-                showAppToast(msg + warn, warn ? 6000 : 4500);
+                showAppToast(msg, 4500);
+            }
+
+            // ---- 自分用: 侵蝕率のグラフ ----
+            // システムメッセージの「[ 黒峰 仁 ] 侵蝕率 : 51 → 54」(「率」なしの「侵蝕 : 36 → 39」も)を集めて、PCごとの推移を階段状の折れ線にする。
+            // 値は次の変化まで続くので階段状。GMが途中で値を書き換えた所(前の「→」の後と、次の「:」の前がちがう所)は、縦の飛びとして出る。
+            // 縦の点線は、シーン見出し(parseSceneHeader)の位置。点を押すと、その発言へジャンプする。自分用モードのときだけ使える。
+            const EROSION_RE = /^\[\s*(.+?)\s*\]\s*[侵浸]蝕率?\s*[:：]\s*(-?\d+)\s*[→＞>]\s*(-?\d+)\s*$/;
+            const ER_PALETTE = ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
+            function collectErosion() {
+                const colorByKey = new Map();
+                logData.forEach((d) => { // PCの名前と同じ発言者の色を、グラフの色に使う
+                    const k = nameVariantKey(d.char);
+                    if (k && k !== 'system' && d.color && !colorByKey.has(k)) colorByKey.set(k, d.color);
+                });
+                const map = new Map(), scenes = [];
+                logData.forEach((d, idx) => {
+                    const raw = d.rawMsg != null ? d.rawMsg : d.msg;
+                    const sh = parseSceneHeader(raw);
+                    if (sh) scenes.push({ x: idx, id: d.id, num: sh.num, label: sh.label });
+                    if (String(raw == null ? '' : raw).indexOf('蝕') === -1) return;
+                    const m = EROSION_RE.exec(dvPlainLine(String(raw).replace(/<br\s*\/?>/gi, ' ')));
+                    if (!m) return;
+                    const key = nameVariantKey(m[1]);
+                    if (!key) return;
+                    if (!map.has(key)) map.set(key, { key: key, name: m[1].replace(/[\s\u3000]+/g, ' ').trim(), color: colorByKey.get(key) || null, events: [] });
+                    map.get(key).events.push({ x: idx, id: d.id, before: Number(m[2]), after: Number(m[3]) });
+                });
+                // 色: ログの色が白っぽい・他と重なるときは、見分けのつく色に替える
+                const lum = (hex) => { const n = parseInt(String(hex).replace('#', ''), 16); return isNaN(n) ? 0 : (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+                const used = new Set(); let pi = 0;
+                const series = [...map.values()];
+                series.forEach((s) => {
+                    let c = s.color;
+                    if (!/^#[0-9a-fA-F]{6}$/.test(c || '') || lum(c) > 0.85 || used.has(c.toLowerCase())) {
+                        do { c = ER_PALETTE[pi++ % ER_PALETTE.length]; } while (used.has(c) && pi < 40);
+                    }
+                    s.color = c; used.add(c.toLowerCase());
+                });
+                return { series: series, scenes: scenes, total: logData.length };
+            }
+
+            function jumpToMessageId(id) {
+                const row = getEl('row-' + id);
+                if (!row) return;
+                const target = row.querySelector('.bubble[data-id="' + id + '"]') || row;
+                target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                target.classList.add('highlight-jump');
+                setTimeout(() => target.classList.remove('highlight-jump'), 2500);
+            }
+
+            function openErosionGraph() {
+                const data = collectErosion();
+                if (!data.series.length) { showAppToast('📈 侵蝕率の記録が見つかりませんでした（「[ 名前 ] 侵蝕率 : 51 → 54」の形のメッセージ）', 5000); return; }
+                const old = document.getElementById('erosion-modal'); if (old) old.remove();
+                const NS = 'http://www.w3.org/2000/svg';
+                const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k])); if (text != null) e.textContent = text; return e; };
+                const N = Math.max(2, data.total);
+                const all = data.series.flatMap(s => s.events.flatMap(e => [e.before, e.after]));
+                const yMin = Math.max(0, Math.floor((Math.min(...all) - 10) / 10) * 10);
+                const yMax = Math.max(120, Math.ceil((Math.max(...all) + 10) / 10) * 10);
+                const W = 920, H = 440, ml = 46, mr = 16, mt = 40, mb = 28;
+                const X = (i) => ml + (i / (N - 1)) * (W - ml - mr);
+                const Y = (v) => H - mb - ((v - yMin) / (yMax - yMin)) * (H - mt - mb);
+
+                const svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '侵蝕率の推移' });
+                const axis = mk('g', { 'class': 'er-axis' });
+                const step = (yMax - yMin) > 160 ? 40 : 20;
+                for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step) {
+                    axis.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), 'class': 'er-grid' }));
+                    axis.appendChild(mk('text', { x: ml - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v + '%'));
+                }
+                [130, 160, 190].forEach((v) => { if (v > yMin && v < yMax) axis.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), 'class': 'er-grid', 'stroke-dasharray': '2 4' })); });
+                if (100 > yMin && 100 < yMax) {
+                    axis.appendChild(mk('line', { x1: ml, x2: W - mr, y1: Y(100), y2: Y(100), 'class': 'er-line100' }));
+                    axis.appendChild(mk('text', { x: W - mr, y: Y(100) - 4, 'text-anchor': 'end', fill: '#ef4444', style: 'fill:#ef4444' }, '100%'));
+                }
+                svg.appendChild(axis);
+                // シーン見出し: 縦の点線と番号(近い見出しがかさならないよう、2段に交互に置く)
+                data.scenes.forEach((s, k) => {
+                    const x = X(s.x);
+                    svg.appendChild(mk('line', { x1: x, x2: x, y1: mt - 8, y2: H - mb, 'class': 'er-lineX' }));
+                    const t = mk('text', { x: x + 2, y: mt - 12 - (k % 2) * 12, 'class': 'er-scene' }, s.num);
+                    t.appendChild(mk('title', {}, s.label));
+                    t.addEventListener('click', () => { close(); jumpToMessageId(s.id); });
+                    svg.appendChild(t);
+                });
+                const groups = [];
+                data.series.forEach((s) => {
+                    const g = mk('g', {});
+                    let d = '', cur = null;
+                    s.events.forEach((e, k) => {
+                        if (k === 0) d += 'M' + X(e.x) + ',' + Y(e.before);
+                        else { d += ' H' + X(e.x); if (e.before !== cur) d += ' V' + Y(e.before); }
+                        d += ' V' + Y(e.after);
+                        cur = e.after;
+                    });
+                    d += ' H' + X(N - 1);
+                    g.appendChild(mk('path', { d: d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+                    s.events.forEach((e) => {
+                        const c = mk('circle', { cx: X(e.x), cy: Y(e.after), r: 3.2, fill: s.color, stroke: '#fff', 'stroke-width': 1 });
+                        c.appendChild(mk('title', {}, s.name + '  ' + e.before + '% → ' + e.after + '%'));
+                        c.addEventListener('click', () => { close(); jumpToMessageId(e.id); });
+                        g.appendChild(c);
+                    });
+                    svg.appendChild(g); groups.push(g);
+                });
+
+                const modal = document.createElement('div'); modal.id = 'erosion-modal'; modal.className = 'er-modal'; modal.setAttribute('data-personal', '1');
+                const panel = document.createElement('div'); panel.className = 'er-panel';
+                const head = document.createElement('div'); head.className = 'er-head';
+                const title = document.createElement('span'); title.textContent = '📈 侵蝕率の推移（自分用）';
+                const closeBtn = document.createElement('button'); closeBtn.type = 'button'; closeBtn.className = 'er-close'; closeBtn.textContent = '✕'; closeBtn.title = '閉じる';
+                head.appendChild(title); head.appendChild(closeBtn);
+                const legend = document.createElement('div'); legend.className = 'er-legend';
+                data.series.forEach((s, i) => {
+                    const last = s.events[s.events.length - 1].after;
+                    const max = Math.max(...s.events.flatMap(e => [e.before, e.after]));
+                    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'er-chip'; chip.title = '押すと、この人の線を隠す・出す';
+                    const dot = document.createElement('i'); dot.style.background = s.color;
+                    const nm = document.createElement('span'); nm.textContent = s.name;
+                    const sm = document.createElement('small'); sm.textContent = '最終' + last + '%・最大' + max + '%・' + s.events.length + '回';
+                    chip.appendChild(dot); chip.appendChild(nm); chip.appendChild(sm);
+                    chip.onclick = () => { const off = chip.classList.toggle('off'); groups[i].style.display = off ? 'none' : ''; };
+                    legend.appendChild(chip);
+                });
+                const chart = document.createElement('div'); chart.className = 'er-chart'; chart.appendChild(svg);
+                const note = document.createElement('div'); note.className = 'er-note';
+                note.textContent = '横軸はログの発言の順番、縦の点線はシーン見出し（番号を押すとその発言へ）です。点を押すと、その変化の発言へジャンプします。値は次の変化まで続く階段状の線で、縦の飛びは、GMの書き換えなど、前の変化の後の値と次の変化の前の値がちがう所です。';
+                panel.appendChild(head); panel.appendChild(legend); panel.appendChild(chart); panel.appendChild(note);
+                modal.appendChild(panel); document.body.appendChild(modal);
+                const onKey = (e) => { if (e.key === 'Escape') close(); };
+                function close() { document.removeEventListener('keydown', onKey); modal.remove(); }
+                closeBtn.onclick = close;
+                modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+                document.addEventListener('keydown', onKey);
+            }
+
+            function applyPersonalMode(on) { document.body.classList.toggle('personal-mode', !!on); }
+            function initPersonalMode() {
+                try { applyPersonalMode(localStorage.getItem(PERSONAL_MODE_KEY) === '1'); } catch (e) {}
+                // 保存HTML・閲覧専用HTMLでは、自分用のボタンを取り除いてある（通常の保存HTMLでは getEl が null を返す）。無いときは何もしない
+                const sceneBtn = document.getElementById('dv-scene-auto-btn');
+                if (sceneBtn) sceneBtn.onclick = autoInsertSceneDividers;
+                ['personal-erosion-btn', 'dv-erosion-btn'].forEach((id) => { const b = document.getElementById(id); if (b) b.onclick = openErosionGraph; });
+                // ランディングのバージョン表示を、3秒以内に7回押すと、自分用モードが切り替わる
+                const badge = document.getElementById('app-version-badge');
+                if (!badge) return;
+                badge.style.userSelect = 'none'; badge.style.webkitUserSelect = 'none';
+                let taps = [];
+                badge.addEventListener('click', () => {
+                    const now = Date.now();
+                    taps = taps.filter(t => now - t < 3000);
+                    taps.push(now);
+                    if (taps.length < 7) return;
+                    taps = [];
+                    let on = false;
+                    try { on = localStorage.getItem(PERSONAL_MODE_KEY) !== '1'; on ? localStorage.setItem(PERSONAL_MODE_KEY, '1') : localStorage.removeItem(PERSONAL_MODE_KEY); } catch (e) { on = !document.body.classList.contains('personal-mode'); }
+                    applyPersonalMode(on);
+                    showAppToast(on ? '🔓 自分用の機能をオンにしました（区切り線モードのバーに出ます）' : '🔒 自分用の機能をオフにしました', 3500);
+                });
             }
 
             function addDividerAt(beforeId) {
@@ -6558,6 +6859,7 @@
                     characters.clear();
                     logData.forEach((d) => characters.add(d.char));
                     finishParsing(locSet);
+                    notifyNameVariants();
                     return;
                 }
                 // 重複の判定に使う「その発言らしさ」。タブ(loc)も含める(別のタブで同じ人が同じことを言った発言を、同一とみなして消さないため)
@@ -7389,6 +7691,160 @@
                 refreshIcons(); updateRowCounter();
             }
 
+            // ===== 表記ゆれのキャラ名を見つけて、1つにまとめる =====
+            // 「六道 稲美」と「六道　稲美」のように、空白(半角・全角・特殊)・全角半角・大文字小文字・中黒(・)だけがちがう発言者名を、
+            // 同じキャラかもしれない候補として見つける。文字そのものがちがう名前(黒峰 仁/黒峰　凛)や、(回想)などの付記つきの名前は、別のキャラとして扱う。
+            const NV_DISMISSED_KEY = 'logtheater_nv_dismissed';
+            function nameVariantKey(name) {
+                return String(name == null ? '' : name).normalize('NFKC').toLowerCase().replace(/[\s\u200b-\u200d\ufeff・･·‧]/g, '');
+            }
+            function nvLoadDismissed() {
+                try { const a = JSON.parse(localStorage.getItem(NV_DISMISSED_KEY) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); }
+            }
+            function nvSaveDismissed(set) { try { localStorage.setItem(NV_DISMISSED_KEY, JSON.stringify([...set])); } catch (e) {} }
+            // 候補の一覧: [{ key, names: [{ name, count }...] }]。names は発言の多い順(同数なら全角スペースのない表記を先に)。先頭が、まとめる名前の初期値
+            function findNameVariants() {
+                const counts = new Map();
+                logData.forEach((d) => counts.set(d.char, (counts.get(d.char) || 0) + 1));
+                const byKey = new Map();
+                counts.forEach((count, name) => {
+                    const k = nameVariantKey(name);
+                    if (!k) return;
+                    if (!byKey.has(k)) byKey.set(k, []);
+                    byKey.get(k).push({ name: name, count: count });
+                });
+                const dismissed = nvLoadDismissed();
+                const out = [];
+                byKey.forEach((names, key) => {
+                    if (names.length < 2 || dismissed.has(key)) return;
+                    names.sort((a, b) => (b.count - a.count) || ((/\u3000/.test(a.name) ? 1 : 0) - (/\u3000/.test(b.name) ? 1 : 0)) || a.name.localeCompare(b.name));
+                    out.push({ key: key, names: names });
+                });
+                return out;
+            }
+            // 見た目では区別しにくいので、何がちがうのかを添える
+            function nvSpaceNote(name) {
+                const notes = [];
+                if (/\u3000/.test(name)) notes.push('全角スペース');
+                if (/ /.test(name)) notes.push('半角スペース');
+                if (/[\u00a0\u200b-\u200d\ufeff]/.test(name)) notes.push('特殊な空白');
+                if (!notes.length) notes.push('空白なし');
+                if (/[０-９Ａ-Ｚａ-ｚ]/.test(name)) notes.push('全角英数');
+                return notes.join('・');
+            }
+
+            // 名前をそろえる(複数の組をまとめて)。merges: [{ names: [...], target }]。Undoは1回で、名前も設定も元に戻る
+            function applyNameMerges(merges) {
+                const jobs = merges.map(m => ({ target: m.target, srcs: m.names.filter(n => n !== m.target) })).filter(j => j.srcs.length);
+                if (!jobs.length) return;
+                const cloneExprs = () => Object.fromEntries(Object.entries(charExprs).map(([k, v]) => [k, Object.assign({}, v)]));
+                pushUndo({
+                    charStyles: JSON.parse(JSON.stringify(charStyles)), charGroups: JSON.parse(JSON.stringify(charGroups)),
+                    charIcons: Object.assign({}, charIcons), charExprs: cloneExprs(), hiddenChars: new Set(hiddenChars)
+                });
+                let moved = 0;
+                jobs.forEach(({ target, srcs }) => {
+                    // 1) 発言者の名前と色をそろえる
+                    const dest = logData.find(d => d.char === target);
+                    logData.forEach((d) => {
+                        if (!srcs.includes(d.char)) return;
+                        d.char = target;
+                        if (dest && dest.color) d.color = dest.color;
+                        moved++;
+                    });
+                    // 2) スタイル・立ち絵・差分: まとめ先に設定がなければ引き継ぎ、元の名前の分は片づける
+                    srcs.forEach((s) => {
+                        if (charStyles[s] && !charStyles[target]) charStyles[target] = charStyles[s];
+                        delete charStyles[s];
+                        if (charIcons[s] && !charIcons[target]) charIcons[target] = charIcons[s];
+                        delete charIcons[s];
+                        if (charExprs[s]) { charExprs[target] = Object.assign({}, charExprs[s], charExprs[target] || {}); delete charExprs[s]; }
+                        hiddenChars.delete(s);
+                    });
+                    // 3) 統合グループ: 元の名前が代表ならメンバーをまとめ先のグループへ、メンバーなら外す
+                    srcs.forEach((s) => {
+                        if (charGroups[s]) {
+                            const members = charGroups[s];
+                            delete charGroups[s];
+                            const lead = getGroupLeader(target);
+                            const add = members.filter(m => m !== lead && !srcs.includes(m));
+                            if (add.length) charGroups[lead] = [...new Set([...(charGroups[lead] || []), ...add])];
+                        } else {
+                            Object.keys(charGroups).forEach((leader) => {
+                                if (!charGroups[leader].includes(s)) return;
+                                charGroups[leader] = charGroups[leader].filter(m => m !== s);
+                                if (!charGroups[leader].length) delete charGroups[leader];
+                            });
+                        }
+                    });
+                });
+                characters.clear();
+                logData.forEach(d => characters.add(d.char));
+                // 描き直し（スクロール位置は保つ。栞の印も付け直す）
+                const viewport = getEl('timeline-viewport');
+                const scrollTop = viewport ? viewport.scrollTop : 0;
+                getEl('rows-container').innerHTML = '';
+                renderAllRows(logData);
+                refreshIcons();
+                updateRowCounter();
+                if (viewport) viewport.scrollTo({ top: scrollTop, behavior: 'instant' });
+                renderCharList(); renderIconUploads(); renderCharStyleList();
+                showAppToast(jobs.length === 1
+                    ? `🧩 「${jobs[0].srcs.join('」「')}」の${moved}発言を「${jobs[0].target}」にまとめました（元に戻すで取り消せます）`
+                    : `🧩 ${jobs.length}組の表記ゆれをまとめました（${moved}発言。元に戻すで取り消せます）`, 5000);
+            }
+
+            // キャラ設定「表示切替」の上の候補カード。閲覧専用では出さない
+            function renderNameVariants() {
+                const box = getEl('name-variants-card');
+                if (!box || IS_VIEWER) return;
+                box.innerHTML = '';
+                const list = findNameVariants();
+                if (!list.length) { box.style.display = 'none'; return; }
+                box.style.display = 'block';
+                const card = document.createElement('div'); card.className = 'nv-card';
+                const head = document.createElement('div'); head.className = 'nv-head'; head.textContent = '🔎 表記ゆれかも？ ' + list.length + '組';
+                const note = document.createElement('div'); note.className = 'nv-note';
+                note.textContent = '空白・全角半角・大文字小文字・中黒だけがちがう名前です。同じキャラなら、1つの名前にそろえられます（元に戻すで取り消せます）。';
+                card.appendChild(head); card.appendChild(note);
+                const picks = []; // { names, getTarget }
+                list.forEach((cand, ci) => {
+                    const item = document.createElement('div'); item.className = 'nv-item';
+                    const namesBox = document.createElement('div'); namesBox.className = 'nv-names';
+                    cand.names.forEach((n, ni) => {
+                        const label = document.createElement('label');
+                        const radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'nv-pick-' + ci; radio.value = n.name; radio.checked = ni === 0;
+                        const text = document.createElement('span'); text.textContent = '「' + n.name + '」';
+                        const small = document.createElement('small'); small.textContent = n.count + '発言・' + nvSpaceNote(n.name);
+                        label.appendChild(radio); label.appendChild(text); label.appendChild(small);
+                        namesBox.appendChild(label);
+                    });
+                    const getTarget = () => { const r = namesBox.querySelector('input:checked'); return r ? r.value : cand.names[0].name; };
+                    picks.push({ names: cand.names.map(n => n.name), getTarget: getTarget });
+                    const actions = document.createElement('div'); actions.className = 'nv-actions';
+                    const mergeBtn = document.createElement('button'); mergeBtn.type = 'button'; mergeBtn.className = 'nv-btn primary'; mergeBtn.textContent = 'この名前にまとめる';
+                    mergeBtn.onclick = () => applyNameMerges([{ names: cand.names.map(n => n.name), target: getTarget() }]);
+                    const skipBtn = document.createElement('button'); skipBtn.type = 'button'; skipBtn.className = 'nv-btn'; skipBtn.textContent = '別のキャラとして扱う';
+                    skipBtn.onclick = () => { const s = nvLoadDismissed(); s.add(cand.key); nvSaveDismissed(s); renderNameVariants(); };
+                    actions.appendChild(mergeBtn); actions.appendChild(skipBtn);
+                    item.appendChild(namesBox); item.appendChild(actions);
+                    card.appendChild(item);
+                });
+                if (list.length > 1) {
+                    const all = document.createElement('div'); all.className = 'nv-actions';
+                    const allBtn = document.createElement('button'); allBtn.type = 'button'; allBtn.className = 'nv-btn primary'; allBtn.textContent = 'すべて、選んだ名前にまとめる';
+                    allBtn.onclick = () => applyNameMerges(picks.map(p => ({ names: p.names, target: p.getTarget() })));
+                    all.appendChild(allBtn); card.appendChild(all);
+                }
+                box.appendChild(card);
+            }
+            // ログを読み込んだ直後に、候補があればお知らせする
+            function notifyNameVariants() {
+                if (IS_VIEWER) return;
+                const n = findNameVariants().length;
+                if (n) showAppToast('🔎 表記ゆれかもしれないキャラ名が' + n + '組あります（キャラ設定の「表示切替」で確認できます）', 6500);
+            }
+
             function renderCharList() {
                 const container = getEl('char-checkbox-container'); container.innerHTML = '';
                 Array.from(characters).sort().forEach(name => {
@@ -7403,6 +7859,7 @@
                 });
                 getEl('btn-all-select').onclick = () => container.querySelectorAll('input').forEach(c => { c.checked = true; c.dispatchEvent(new Event('change')); });
                 getEl('btn-all-deselect').onclick = () => container.querySelectorAll('input').forEach(c => { c.checked = false; c.dispatchEvent(new Event('change')); });
+                renderNameVariants();
             }
 
             function handleSearch(e, resultsId) {
@@ -8727,7 +9184,7 @@
                 ['#home-view', '#setup-screen', '#move-menu', '#speaker-menu', '#style-context-menu', '#divider-style-panel',
                  '#pdf-modal', '#word-cloud-modal', '#crop-modal',
                  '#exit-demo-btn', '#title-edit-btn', '#append-log-btn', '#append-log-input', '#edit-btn-group', '#pc-save-btn', '#save-panel', '#mb-nav-save',
-                 '#overview-editor', '#ov-preview-label', '#carryover-bar', '#carryover-modal', '#dv-auto-bar'].forEach(rm);
+                 '#overview-editor', '#ov-preview-label', '#carryover-bar', '#carryover-modal', '#dv-auto-bar', '#name-variants-card'].forEach(rm);
 
                 // ランディングページ用のスクリプト（リリースノート・機能一覧）。メインのスクリプトとは別物
                 Array.from(clone.querySelectorAll('script')).forEach((s) => {
@@ -8824,7 +9281,9 @@
                             const cloneIconList = clone.querySelector('#icon-upload-container'); if (cloneIconList) cloneIconList.innerHTML = '';
 
                             // Clean states
-                            clone.querySelector('body').classList.remove('marker-mode-active', 'edit-mode-active', 'text-edit-mode-active', 'move-mode-active', 'divider-mode-active');
+                            clone.querySelector('body').classList.remove('marker-mode-active', 'edit-mode-active', 'text-edit-mode-active', 'move-mode-active', 'divider-mode-active', 'personal-mode');
+                            // 自分用の機能は、配る保存HTML・閲覧専用HTMLには入れない
+                            clone.querySelectorAll('[data-personal]').forEach((e) => e.remove());
                             // 保存HTMLでは編集ボタンをデフォルト非表示
                             const cloneEditGroup = clone.querySelector('#edit-btn-group');
                             if (cloneEditGroup) cloneEditGroup.style.display = 'none';
